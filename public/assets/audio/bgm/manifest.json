@@ -1,0 +1,41 @@
+{
+  "runTracks": [
+    {
+      "id": "run_street_funk",
+      "name": "街头放克",
+      "tag": "地铁跑酷风",
+      "bpm": 128.0,
+      "loopDuration": 30.000181
+    },
+    {
+      "id": "run_future_funk",
+      "name": "动漫霓虹",
+      "tag": "Future Funk",
+      "bpm": 126.0,
+      "loopDuration": 30.47619
+    },
+    {
+      "id": "run_rock_brass",
+      "name": "复古铜管摇滚",
+      "tag": "疯狂喷气机风",
+      "bpm": 132.0,
+      "loopDuration": 29.088798
+    }
+  ],
+  "lobbyTracks": [
+    {
+      "id": "lobby_linked_groove",
+      "name": "主题联动律动",
+      "tag": "无缝切入跑酷",
+      "bpm": 128.0,
+      "loopDuration": 30.000181
+    },
+    {
+      "id": "lobby_lofi_funk",
+      "name": "都市 Lo-Fi 放克",
+      "tag": "慵懒松弛",
+      "bpm": 104.0,
+      "loopDuration": 36.925533
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+id,role,type,description,size/ratio,style line ref,source
+run_dewar,pickup/dock/throw,3D,Dewar Canister from character select,original GLB,inkwave-run-gadgets,existing nannan-dewar.glb
+run_incendiary,pickup/dock/throw,3D,Incendiary grenade from character select,original GLB,inkwave-run-gadgets,existing lulu-incendiary.glb
+run_hive,pickup/dock/slam,3D,Closed sentry hive from character select,original GLB,inkwave-run-gadgets,existing tete-hive-closed.glb
+run_bubble,pickup shell,3D,Clear rim-lit soap film around rotating prop,spherical,inkwave-run-gadgets,local shader
+run_spike,pursuit projectile,3D,Blue-white energy needle with warning cue,small silhouette,inkwave-run-gadgets,local geometry
+run_dock,left HUD,vector,Inked control with quantity and charge ring,48 CSS px minimum,inkwave-run-gadgets,local SVG and existing prop render
+run_element_edges,impact/Fever,vector,Ice crystals flame tongues and dark violet ink,screen edges,inkwave-run-gadgets,local SVG and project impact art
+run_smoke,clear impact,texture,Outlined cartoon smoke curls,world billboard,inkwave-run-gadgets,local canvas
+run_cast,runner animation,pose layer,Running arm release and palm-down slam without replacing stride,three rigs,inkwave-run-gadgets,existing rig and hand IK
+run_feedback,warning and use,audio,Soft electronic stings,short mono,inkwave-run-gadgets,local Web Audio
+round1_reverse_launch,charged Nannan and Lulu,3D and pose,Two-hand backward launcher with air turn and recoil,authored per rig,round1-street-comic,existing launcher GLBs and rig IK
+round1_dewar_round,charged Nannan projectile,3D,Dewar Canister leaves the actual muzzle,0.48 m,round1-street-comic,existing nannan-dewar.glb
+round1_shell,charged Lulu projectile,3D,Rocket follows the pursuit position from release to hit,0.61 m,round1-street-comic,existing lobby shell model
+round1_muzzle_frost,charged Nannan cue,VFX,Ice shards and dense cyan cold vapor around muzzle and runner,world-space,round1-street-comic,existing LobbyImpactFX and pooled local particles
+round1_hud_numbers,score coins and distance,CSS,Oblique outlined numbers with a character-colored hard extrusion,responsive CSS,round1-street-comic,existing typography and local CSS
+round1_notices,HUD item feedback,CSS and vector,Semantic item stamps and outlined exclamations,responsive CSS,round1-street-comic,local CSS and SVG
+round1_hazard_pins,world hazard marker,3D and canvas,Outlined spinning hazard mesh in an elevated comic pin,1.92 m pin height,round1-street-comic,existing prop meshes and local canvas
+round1_box_lid_glow,closed chest feedback,VFX,Gold visible through the closed lid seam,world-space,round1-street-comic,existing lid geometry and local gradient
+round1_emp_flash,EMP blast palette,VFX,Blue primary blast with violet shadows,shared impact dimensions,round1-street-comic,existing particle and flash design recolored

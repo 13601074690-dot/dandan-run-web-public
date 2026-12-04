@@ -1,0 +1,30 @@
+node_modules/
+dist/
+dist-mobile/
+dist-pages/
+release-out/
+.vite/
+*.log
+!tools/regression-v0100.log
+!tools/regression-v0102-*.log
+!tools/entry-forward.log
+tools/font-eval/
+.DS_Store
+Thumbs.db
+*.tsbuildinfo
+*.bak
+tools/node_modules/
+tools/shots/
+public/assets/unity-export/
+
+# Heavy intermediate / regenerable GLB and texture working sets.
+tools/backup-glb/
+tools/patched-glb/
+tools/optimized/
+tools/glb-images/
+tools/hall-tex/
+tools/corridor-tex/
+tools/generated-normals/
+tools/atlas-crops/
+# 换模前角色基线存档的大文件副本（README / rig-manifest / SHA256SUMS 仍入库）。
+archive/*/payload/

@@ -1,0 +1,575 @@
+/* ============================================================================
+   UI-05 方案 B · 「美漫分镜 · COMIC PANEL」（菜单全 6 屏 × 三角色专属主题化）
+   暖纸白/专属刊页底面 + 4px 粗黑墨线外轮廓与硬边立体投影 + 边角半调网点 +
+   专属刊头色条 + 挤压拉弹分镜砸落；保留初始屏「点击任意处开始」原生表现。
+   ============================================================================ */
+
+:root {
+  --u5b-ink: #12101a;
+  --u5b-white: #ffffff;
+  --u5b-blue: #2762ff;
+  --u5b-yellow: #ffd92e;
+  --u5b-red: #ff365e;
+  --u5b-muted: #524d66;
+  /* 角色专属语义色板（默认 / 氮氮 Nannan：暖奶油 × 电光蓝 × 伏特黄） */
+  --u5b-cream: #fff7e6;
+  --u5b-primary: #2762ff;
+  --u5b-cta: #ffd92e;
+  --u5b-kicker: #ff365e;
+  --u5b-kicker-ink: #ffffff;
+  --u5b-score-bg: #161c36;
+  --u5b-dot: rgb(39 98 255 / 13%);
+  --u5b-fat: "Cherry Bomb One", "Bagel Fat One", "KN Bobohei", "ZCOOL KuaiLe", sans-serif;
+  --u5b-cn: "KN Bobohei", "ZCOOL KuaiLe", "Sour Gummy", sans-serif;
+  --u5b-num: "Titan One", "Bagel Fat One", "KN Bobohei", sans-serif;
+  --u5b-spring: cubic-bezier(.18, 1.62, .32, 1);
+}
+
+/* 鲁鲁 Lulu 专属：暖奶橙纸 × 炽焰绯红 × 狂欢琥珀橙 × 墨金徽标 */
+:root .menu-root[data-runner="lulu"],
+:root #ui[data-runner="lulu"] {
+  --u5b-cream: #fff3e4;
+  --u5b-primary: #e62d3f;
+  --u5b-cta: #ff9e1b;
+  --u5b-kicker: #12101a;
+  --u5b-kicker-ink: #ffd34e;
+  --u5b-score-bg: #2a1019;
+  --u5b-dot: rgb(230 45 63 / 15%);
+}
+
+/* 特特 Tete 专属：青柠奶油纸 × 翡翠战绿 × 荧光酸柠 × 怪诞电紫徽标 */
+:root .menu-root[data-runner="tete"],
+:root #ui[data-runner="tete"] {
+  --u5b-cream: #f5ffe4;
+  --u5b-primary: #1f9e46;
+  --u5b-cta: #b8f01e;
+  --u5b-kicker: #7b3eff;
+  --u5b-kicker-ink: #ffffff;
+  --u5b-score-bg: #11261a;
+  --u5b-dot: rgb(31 158 70 / 15%);
+}
+
+:root .menu-root .ink-splat,
+:root .menu-root .ink-btn__blob,
+:root .ink-title .ink-splat,
+:root .ink-logo--lobby .tp-bubble {
+  display: none !important;
+}
+
+/* ---------- 1. 标题主屏（全局封面，保留 .start-tap 原状） ---------- */
+:root .ink-title .tp-sun {
+  border: 6px solid var(--u5b-ink) !important;
+  box-shadow: 0 9px 0 var(--u5b-ink) !important;
+}
+:root .ink-title .start-title-cn > span {
+  text-shadow:
+    .04em .06em 0 var(--u5b-yellow),
+    .08em .12em 0 var(--u5b-ink),
+    .12em .18em 0 var(--u5b-ink) !important;
+}
+:root .ink-title .ink-subchip--start {
+  border-radius: 9px 4px 9px 4px !important;
+  border: 4px solid var(--u5b-ink) !important;
+  background: var(--u5b-blue) !important;
+  box-shadow: 5px 6px 0 var(--u5b-ink) !important;
+  transform: rotate(-1.5deg) !important;
+}
+:root .ink-title .ink-subchip > span {
+  -webkit-text-stroke: 2.5px var(--u5b-ink);
+  paint-order: stroke fill;
+}
+:root .ink-title .ink-subchip > i {
+  color: var(--u5b-yellow) !important;
+  -webkit-text-stroke: 2.5px var(--u5b-ink);
+  paint-order: stroke fill;
+}
+:root .ink-title .start-note {
+  border-radius: 8px 4px 8px 4px !important;
+  border: 3px solid var(--u5b-ink) !important;
+  background: #fff7e6 !important;
+  color: var(--u5b-ink) !important;
+  box-shadow: 4px 5px 0 var(--u5b-ink) !important;
+}
+:root .ink-title .start-note i {
+  width: 6px !important;
+  height: 6px !important;
+  border-radius: 1px !important;
+  background: var(--u5b-red) !important;
+}
+:root .ink-title .ink-corner {
+  padding: 4px 9px;
+  border-radius: 5px;
+  border: 2.5px solid var(--u5b-ink);
+  background: #fff7e6;
+  color: var(--u5b-ink) !important;
+  box-shadow: 3px 3px 0 var(--u5b-ink);
+  opacity: 1 !important;
+}
+
+/* ---------- 1B. 大厅角标 Logo（随氮氮 / 鲁鲁 / 特特动态变色） ---------- */
+:root .menu-root .ink-logo--lobby .title-mark {
+  margin-top: max(42px, calc(var(--u) * 5.2)) !important;
+}
+:root .menu-root .ink-logo--lobby .tp-sun {
+  border: 5px solid var(--u5b-ink) !important;
+  background: var(--u5b-cta) !important;
+  box-shadow: 0 7px 0 var(--u5b-ink) !important;
+}
+:root .menu-root .ink-logo--lobby .tp-arc-dash {
+  stroke: var(--u5b-cta) !important;
+}
+:root .menu-root #lobby-title-cn.ink-wordmark > span {
+  text-shadow:
+    .04em .06em 0 var(--u5b-cta),
+    .08em .12em 0 var(--u5b-ink),
+    .12em .18em 0 var(--u5b-ink) !important;
+}
+:root .menu-root #lobby-title-en.ink-subchip {
+  border-radius: 9px 4px 9px 4px !important;
+  border: 4px solid var(--u5b-ink) !important;
+  background: var(--u5b-primary) !important;
+  box-shadow: 5px 6px 0 var(--u5b-ink) !important;
+  transform: rotate(-1.5deg) !important;
+}
+:root .menu-root #lobby-title-en > span {
+  -webkit-text-stroke: 2.5px var(--u5b-ink);
+  paint-order: stroke fill;
+}
+:root .menu-root #lobby-title-en > i {
+  color: var(--u5b-cta) !important;
+  -webkit-text-stroke: 2.5px var(--u5b-ink);
+  paint-order: stroke fill;
+}
+
+/* ---------- 2. 分镜格按键（粗黑方圆角框 + 立体黑挤出） ---------- */
+:root .menu-root .ink-icon-btn,
+:root .menu-root .ink-arrow,
+:root .menu-root .ink-back,
+:root .menu-root .ink-close {
+  border-radius: 10px 4px 10px 4px !important;
+  border: 3px solid var(--u5b-ink) !important;
+  background: var(--u5b-cream) !important;
+  color: var(--u5b-ink) !important;
+  box-shadow: 4px 5px 0 var(--u5b-ink) !important;
+  transition: transform .18s var(--u5b-spring), box-shadow .18s var(--u5b-spring), background .15s !important;
+}
+:root .menu-root .ink-icon-btn:hover,
+:root .menu-root .ink-arrow:hover {
+  background: var(--u5b-cta) !important;
+  transform: translateY(-2px) rotate(-3deg) scale(1.06) !important;
+}
+:root .menu-root .ink-back__arrow {
+  border-radius: 6px !important;
+  background: var(--u5b-primary) !important;
+  color: var(--u5b-white) !important;
+  border: 2px solid var(--u5b-ink);
+}
+:root .menu-root .ink-back__label {
+  font-family: var(--u5b-cn) !important;
+  color: var(--u5b-ink) !important;
+}
+:root .menu-root .ink-icon-btn:active,
+:root .menu-root .ink-arrow:active,
+:root .menu-root .ink-back:active,
+:root .menu-root .ink-close:active {
+  transform: translate(3px, 4px) scale(.94) !important;
+  box-shadow: 1px 1px 0 var(--u5b-ink) !important;
+}
+
+/* ---------- 3. 大厅 & 选角漫画面板按钮 ---------- */
+:root .menu-root .ink-btn {
+  border-radius: 12px 5px 12px 5px !important;
+  border: 3.5px solid var(--u5b-ink) !important;
+  transition: transform .18s var(--u5b-spring), box-shadow .18s var(--u5b-spring) !important;
+}
+:root .menu-root .ink-btn--primary,
+:root .menu-root .ink-select-run,
+:root .menu-root .ink-modal .ink-btn--primary {
+  background:
+    linear-gradient(108deg, transparent 36%, rgb(255 255 255 / 65%) 47%, transparent 57%) -160% 0 / 55% 100% no-repeat,
+    var(--u5b-cta) !important;
+  box-shadow: 5px 7px 0 var(--u5b-ink) !important;
+}
+:root .menu-root .ink-btn--primary .ink-btn__label {
+  font-family: var(--u5b-cn) !important;
+  color: var(--u5b-white) !important;
+  -webkit-text-stroke: 5px var(--u5b-ink) !important;
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 var(--u5b-ink) !important;
+}
+:root .menu-root .ink-btn--primary .ink-btn__sub,
+:root .menu-root .ink-btn--primary .ink-btn__icon {
+  color: var(--u5b-ink) !important;
+}
+:root .menu-root .ink-btn--primary .ink-btn__go {
+  border-radius: 8px 3px 8px 3px !important;
+  border: 2.5px solid var(--u5b-ink);
+  background: var(--u5b-ink) !important;
+  color: var(--u5b-cta) !important;
+}
+:root .menu-root .ink-btn--panel,
+:root .menu-root #open-select.ink-btn {
+  background:
+    linear-gradient(90deg, var(--u5b-primary) 0 12px, var(--u5b-ink) 12px 15px, transparent 15px),
+    var(--u5b-white) !important;
+  box-shadow: 5px 6px 0 var(--u5b-ink) !important;
+  padding-left: 22px !important;
+}
+:root .menu-root .ink-btn--panel .ink-btn__label,
+:root .menu-root #open-select.ink-btn .ink-btn__label {
+  font-family: var(--u5b-cn) !important;
+  color: var(--u5b-ink) !important;
+}
+:root .menu-root .ink-btn--panel .ink-btn__sub,
+:root .menu-root #open-select.ink-btn .ink-btn__sub {
+  color: var(--u5b-muted) !important;
+}
+:root .menu-root .ink-btn--panel .ink-btn__sub i,
+:root .menu-root #open-select.ink-btn .ink-btn__sub i {
+  color: color-mix(in srgb, var(--u5b-primary) 82%, var(--u5b-ink)) !important;
+  font-weight: 800;
+}
+:root .menu-root .ink-btn--panel .ink-btn__go,
+:root .menu-root #open-select.ink-btn .ink-btn__go {
+  border-radius: 7px 3px 7px 3px !important;
+  background: var(--u5b-ink) !important;
+  color: var(--u5b-white) !important;
+}
+:root .menu-root .ink-avatar {
+  border-radius: 8px 4px 8px 4px !important;
+  border: 3px solid var(--u5b-ink) !important;
+  box-shadow: 2.5px 3px 0 var(--u5b-ink) !important;
+}
+:root .menu-root .ink-btn:active {
+  transform: translate(3px, 5px) scale(1.02, .94) !important;
+  box-shadow: 1.5px 2px 0 var(--u5b-ink) !important;
+}
+
+:root .menu-root .ink-tip {
+  border-radius: 9px 4px 9px 4px !important;
+  border: 3px solid var(--u5b-ink) !important;
+  background: var(--u5b-cream) !important;
+  box-shadow: 4px 5px 0 var(--u5b-ink) !important;
+}
+:root .menu-root .ink-tip__badge {
+  border-radius: 5px 2px 5px 2px !important;
+  border: 2.5px solid var(--u5b-ink) !important;
+  background: var(--u5b-kicker) !important;
+  color: var(--u5b-kicker-ink) !important;
+  box-shadow: 2px 2.5px 0 var(--u5b-ink) !important;
+  transform: rotate(-3deg) !important;
+}
+
+/* ---------- 4. 选角页（美漫整页分镜卡片 + 圆形道具内阴影粗黑描边） ---------- */
+:root .menu-root .ink-head-title {
+  border-radius: 9px 4px 9px 4px !important;
+  border: 3.5px solid var(--u5b-ink) !important;
+  padding: 6px 18px 7px !important;
+  background: var(--u5b-cta) !important;
+  box-shadow: 4px 5px 0 var(--u5b-ink) !important;
+  transform: rotate(-1.5deg);
+}
+:root .menu-root .ink-head-title b {
+  font-family: var(--u5b-cn) !important;
+  color: var(--u5b-white) !important;
+  -webkit-text-stroke: 4.5px var(--u5b-ink) !important;
+  paint-order: stroke fill;
+  text-shadow: 0 2.5px 0 var(--u5b-ink) !important;
+}
+:root .menu-root .ink-counter {
+  padding: 4px 10px;
+  border-radius: 6px 3px 6px 3px;
+  border: 2.5px solid var(--u5b-ink);
+  background: var(--u5b-cream);
+  box-shadow: 3px 4px 0 var(--u5b-ink);
+}
+:root .menu-root .ink-counter b {
+  color: var(--u5b-primary) !important;
+  -webkit-text-stroke: 2px var(--u5b-ink);
+  paint-order: stroke fill;
+}
+:root .menu-root .ink-counter span {
+  color: var(--u5b-ink) !important;
+  -webkit-text-stroke: 0 !important;
+  font-weight: 900;
+}
+
+/* 圆形道具槽 & 详情徽章：纯圆 + 粗黑圈描边 + 内凹美漫硬内阴影 */
+:root .menu-root .ink-prop__ring,
+:root .menu-root .ink-prop-sheet__ring {
+  border-radius: 50% !important;
+  box-sizing: border-box !important;
+  background: linear-gradient(155deg, var(--u5b-white) 0 60%, var(--u5b-primary) 60.5%) !important;
+}
+:root .menu-root .ink-prop__ring {
+  border: 4.5px solid var(--u5b-ink) !important;
+  box-shadow:
+    inset 5px 6px 0 rgb(18 16 26 / 34%),
+    inset -3px -3px 0 rgb(255 255 255 / 44%),
+    4px 5px 0 var(--u5b-ink) !important;
+}
+:root .menu-root .ink-prop-sheet__ring {
+  border: 5px solid var(--u5b-ink) !important;
+  box-shadow:
+    inset 6px 7px 0 rgb(18 16 26 / 34%),
+    inset -4px -4px 0 rgb(255 255 255 / 44%),
+    5px 6px 0 var(--u5b-ink) !important;
+}
+:root .menu-root .ink-prop__ring::before,
+:root .menu-root .ink-prop-sheet__ring::before {
+  content: '' !important;
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 2;
+  box-shadow:
+    inset 5px 6px 0 rgb(18 16 26 / 36%),
+    inset -3px -3px 0 rgb(255 255 255 / 46%),
+    inset 0 0 0 2.5px rgb(18 16 26 / 28%);
+}
+:root .menu-root .ink-prop__kind {
+  border-radius: 5px 2px 5px 2px !important;
+  border: 2px solid var(--u5b-ink) !important;
+  background: var(--u5b-cta) !important;
+  color: var(--u5b-ink) !important;
+  box-shadow: 2px 2.5px 0 var(--u5b-ink) !important;
+  font-weight: 800;
+}
+
+:root .menu-root .ink-select-card {
+  border-radius: 12px 5px 12px 5px !important;
+  border: 4px solid var(--u5b-ink) !important;
+  background:
+    linear-gradient(180deg, var(--u5b-primary) 0 8px, var(--u5b-ink) 8px 11px, transparent 11px),
+    var(--u5b-cream) !important;
+  box-shadow: 6px 8px 0 var(--u5b-ink) !important;
+  padding: clamp(14px, 3vw, 20px) clamp(14px, 3.6vw, 18px) clamp(12px, 2.6vw, 16px) !important;
+}
+:root .menu-root .ink-select-cn {
+  font-family: var(--u5b-cn) !important;
+  color: var(--u5b-white) !important;
+  -webkit-text-stroke: 5px var(--u5b-ink) !important;
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 var(--u5b-ink) !important;
+}
+:root .menu-root .ink-select-latin,
+:root .menu-root .ink-select-latin span {
+  font-family: var(--u5b-fat) !important;
+  color: var(--u5b-cta) !important;
+  -webkit-text-stroke: 3.5px var(--u5b-ink) !important;
+  paint-order: stroke fill;
+  text-shadow: 1.5px 2px 0 var(--u5b-ink);
+}
+:root .menu-root .ink-select-quip {
+  font-size: clamp(16px, 3.4vw, 18px) !important;
+  font-weight: 900 !important;
+  color: var(--u5b-primary) !important;
+  -webkit-text-stroke: 3.5px var(--u5b-ink) !important;
+  paint-order: stroke fill;
+  text-shadow: 1.5px 2px 0 var(--u5b-ink) !important;
+  letter-spacing: 0.03em;
+}
+:root .menu-root .ink-chip-btn {
+  border-radius: 9px 4px 9px 4px !important;
+  border: 3px solid var(--u5b-ink) !important;
+  box-shadow: 2.5px 3.5px 0 var(--u5b-ink) !important;
+  opacity: .9 !important;
+}
+:root .menu-root .ink-chip-btn.on {
+  opacity: 1 !important;
+  transform: translateY(-3px) scale(1.08) !important;
+  box-shadow: 3px 4.5px 0 var(--u5b-ink) !important;
+}
+:root .menu-root .ink-select.revealing .ink-select-card {
+  animation: u5b-comic-snap .46s var(--u5b-spring) both !important;
+}
+
+/* ---------- 5. 设置 / 道具详情 / 暂停 / 结算（随当前角色自适应漫画大页卡） ---------- */
+:root .menu-root .ink-modal .ink-card,
+:root #ui .pause-overlay .pause-card,
+:root #ui .gameover .gameover-card {
+  border-radius: 14px 6px 14px 6px !important;
+  border: 4px solid var(--u5b-ink) !important;
+  background:
+    linear-gradient(180deg, var(--u5b-primary) 0 10px, var(--u5b-ink) 10px 13px, transparent 13px),
+    var(--u5b-cream) !important;
+  box-shadow: 7px 9px 0 var(--u5b-ink), 0 24px 44px rgb(0 0 0 / 38%) !important;
+}
+:root .menu-root #prop-sheet .ink-prop-sheet {
+  background:
+    linear-gradient(180deg, var(--prop-accent, var(--u5b-primary)) 0 10px, var(--u5b-ink) 10px 13px, transparent 13px),
+    var(--u5b-cream) !important;
+}
+:root .menu-root .ink-modal.shown .ink-card,
+:root #ui .pause-overlay.shown .pause-card,
+:root #ui .gameover.shown .gameover-card {
+  animation: u5b-comic-snap .48s var(--u5b-spring) both !important;
+}
+:root .menu-root .ink-settings-head h2,
+:root .menu-root .ink-prop-sheet__head h2,
+:root #ui .pause-title,
+:root #ui .gameover-title {
+  font-family: var(--u5b-cn) !important;
+  color: var(--u5b-white) !important;
+  -webkit-text-stroke: 5.5px var(--u5b-ink) !important;
+  paint-order: stroke fill;
+  text-shadow: 0 3.5px 0 var(--u5b-ink) !important;
+}
+:root .menu-root .ink-settings-head i {
+  color: color-mix(in srgb, var(--u5b-primary) 78%, var(--u5b-ink)) !important;
+  font-weight: 900;
+}
+:root .menu-root .ink-prop-sheet__head i {
+  color: color-mix(in srgb, var(--prop-accent, var(--u5b-primary)) 70%, var(--u5b-ink)) !important;
+  font-weight: 900;
+  text-shadow: none !important;
+}
+:root .menu-root .ink-prop-chip--owner {
+  background: var(--u5b-primary) !important;
+  color: var(--u5b-white) !important;
+}
+
+/* 美漫块状立体开关 Switch */
+:root .menu-root .ink-seg {
+  border-radius: 8px 4px 8px 4px !important;
+  border: 3px solid var(--u5b-ink) !important;
+  background: color-mix(in srgb, var(--u5b-cream) 86%, var(--u5b-ink)) !important;
+  box-shadow: 3px 3.5px 0 var(--u5b-ink) !important;
+}
+:root .menu-root .ink-seg__thumb {
+  border-radius: 5px 2px 5px 2px !important;
+  background: var(--u5b-cta) !important;
+  box-shadow: 0 0 0 2.5px var(--u5b-ink), 2px 2.5px 0 var(--u5b-ink) !important;
+  transition: transform .36s var(--u5b-spring) !important;
+}
+:root .menu-root .ink-seg button {
+  border-radius: 5px !important;
+  font-weight: 800;
+  color: var(--u5b-ink) !important;
+}
+
+:root #ui .pause-kicker,
+:root #ui .gameover-kicker {
+  border-radius: 6px 2px 6px 2px !important;
+  border: 2.5px solid var(--u5b-ink) !important;
+  background: var(--u5b-kicker) !important;
+  color: var(--u5b-kicker-ink) !important;
+  box-shadow: 2.5px 3px 0 var(--u5b-ink) !important;
+  transform: rotate(-1.5deg) !important;
+}
+:root #ui .pause-overlay .pause-primary,
+:root #ui .gameover .retry,
+:root #ui .pause-overlay .pause-secondary,
+:root #ui .gameover .to-lobby {
+  border-radius: 10px 4px 10px 4px !important;
+  border: 3.5px solid var(--u5b-ink) !important;
+  box-shadow: 4.5px 6px 0 var(--u5b-ink) !important;
+}
+:root #ui .pause-overlay .pause-primary,
+:root #ui .gameover .retry {
+  background: var(--u5b-cta) !important;
+}
+:root #ui .pause-overlay .pause-primary span,
+:root #ui .gameover .retry span,
+:root #ui[data-runner="tete"] .pause-overlay .pause-primary span,
+:root #ui[data-runner="tete"] .gameover .retry span {
+  font-family: var(--u5b-cn) !important;
+  color: var(--u5b-white) !important;
+  -webkit-text-stroke: 4.5px var(--u5b-ink) !important;
+  paint-order: stroke fill;
+  text-shadow: 0 2.5px 0 var(--u5b-ink) !important;
+}
+:root #ui .pause-overlay .pause-primary i {
+  color: var(--u5b-ink) !important;
+}
+:root #ui .gameover .retry i.action-icon {
+  border-radius: 7px 3px 7px 3px !important;
+  background: var(--u5b-primary) !important;
+  color: var(--u5b-white) !important;
+  border: 2.5px solid var(--u5b-ink) !important;
+  box-shadow: none !important;
+}
+:root #ui .pause-overlay .pause-secondary,
+:root #ui .gameover .to-lobby {
+  background: var(--u5b-white) !important;
+}
+:root #ui .pause-overlay .pause-primary b,
+:root #ui[data-runner="tete"] .pause-overlay .pause-primary b,
+:root #ui .gameover .retry .action-go {
+  color: var(--u5b-ink) !important;
+  -webkit-text-stroke: 0 !important;
+  font-weight: 900 !important;
+}
+:root #ui .pause-overlay .pause-lobby,
+:root #ui .pause-overlay .pause-lobby span,
+:root #ui .pause-overlay .pause-lobby i {
+  color: var(--u5b-ink) !important;
+  opacity: .88 !important;
+}
+:root #ui .gameover .gameover-score-cap,
+:root #ui .gameover .gameover-score-cap i,
+:root #ui .gameover .gameover-score-unit {
+  color: var(--u5b-cream) !important;
+}
+:root #ui .pause-overlay .pause-primary:active,
+:root #ui .gameover .retry:active,
+:root #ui .pause-overlay .pause-secondary:active,
+:root #ui .gameover .to-lobby:active {
+  transform: translate(3px, 4px) scale(1.02, .94) !important;
+  box-shadow: 1.5px 2px 0 var(--u5b-ink) !important;
+}
+
+:root #ui .gameover .gameover-score {
+  border-radius: 10px 4px 10px 4px !important;
+  border: 3.5px solid var(--u5b-ink) !important;
+  background: var(--u5b-score-bg) !important;
+  box-shadow: 5px 6px 0 var(--u5b-primary) !important;
+}
+:root #ui .gameover .gameover-score strong {
+  color: var(--u5b-white) !important;
+  -webkit-text-stroke: 4.5px var(--u5b-ink) !important;
+  paint-order: stroke fill;
+  text-shadow: 0 .06em 0 var(--u5b-cta), 0 .12em 0 var(--u5b-primary), 0 .17em 0 var(--u5b-ink) !important;
+}
+:root #ui .gameover .manifest-row {
+  border-radius: 8px 3px 8px 3px !important;
+  border: 3px solid var(--u5b-ink) !important;
+  background: var(--u5b-white) !important;
+  box-shadow: 3.5px 4.5px 0 var(--u5b-ink) !important;
+}
+:root #ui .gameover .manifest-best {
+  background: var(--u5b-cta) !important;
+}
+:root #ui .gameover .manifest-icon {
+  border-radius: 6px 2px 6px 2px !important;
+  border: 2px solid var(--u5b-ink) !important;
+  box-shadow: none !important;
+  background: var(--u5b-primary) !important;
+  color: var(--u5b-white) !important;
+}
+
+@keyframes u5b-comic-snap {
+  0% { transform: translateY(-22px) rotate(-3deg) scale(1.1, .84); opacity: 0; }
+  48% { transform: translateY(4px) rotate(1.2deg) scale(.96, 1.05); opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+
+:root.reduce-motion .menu-root .ink-modal.shown .ink-card,
+:root.reduce-motion .menu-root .ink-select.revealing .ink-select-card,
+:root.reduce-motion #ui .pause-overlay.shown .pause-card,
+:root.reduce-motion #ui .gameover.shown .gameover-card {
+  animation: none !important;
+}
+@media (max-width: 360px) {
+  :root .menu-root .ink-head-title { padding: 4px 10px 5px !important; }
+  :root .menu-root .ink-counter { padding: 3px 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root .menu-root .ink-modal.shown .ink-card,
+  :root .menu-root .ink-select.revealing .ink-select-card,
+  :root #ui .pause-overlay.shown .pause-card,
+  :root #ui .gameover.shown .gameover-card {
+    animation: none !important;
+  }
+}

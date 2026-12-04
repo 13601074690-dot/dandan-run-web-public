@@ -1,0 +1,130 @@
+{
+ "schemaVersion": 1,
+ "id": "tete",
+ "source": "LivePortrait (KlingTeam) expression editing via ComfyUI-AdvancedLivePortrait slider maths, local CPU",
+ "head": "head",
+ "faceMesh": "head_00002001",
+ "faceVertices": 16793,
+ "frame": {
+  "center": [
+   0.06077669347302394,
+   0.2551585518810434,
+   -0.07908995135278003
+  ],
+  "right": [
+   -0.9920102711277996,
+   0.06388192995588939,
+   -0.10878750388744403
+  ],
+  "up": [
+   0.018948919666292224,
+   0.9279842084335583,
+   0.37213740384624394
+  ],
+  "front": [
+   0.12472594124892465,
+   0.36710272121444826,
+   -0.9217803597693525
+  ],
+  "half": 0.47744785196113926
+ },
+ "rect": [
+  0.2431640625,
+  0.1943359375,
+  0.5966796875
+ ],
+ "atlas": {
+  "file": "tete-shock.jpg",
+  "cols": 4,
+  "rows": 2,
+  "cell": 512,
+  "frames": 8
+ },
+ "mask": {
+  "file": "tete-shock-mask.png",
+  "size": 256
+ },
+ "relief": {
+  "file": "tete-shock-relief.bin",
+  "size": 128,
+  "encoding": "uint16le [target (q.z+1)/2, weight]"
+ },
+ "keys": {
+  "neutral": 0,
+  "startled": 3,
+  "terrified": 7
+ },
+ "params": [
+  {},
+  {
+   "blink": 3.333333333333333,
+   "eyebrow": 5.333333333333333,
+   "aaa": 1.6666666666666665,
+   "eee": 4,
+   "smile": -0.5333333333333333,
+   "woo": -1,
+   "lipClose": 0.06666666666666667,
+   "arch": 0.15
+  },
+  {
+   "blink": 6.666666666666666,
+   "eyebrow": 10.666666666666666,
+   "aaa": 3.333333333333333,
+   "eee": 8,
+   "smile": -1.0666666666666667,
+   "woo": -2,
+   "lipClose": 0.13333333333333333,
+   "arch": 0.3
+  },
+  {
+   "blink": 10,
+   "eyebrow": 16,
+   "aaa": 5,
+   "eee": 12,
+   "smile": -1.6,
+   "woo": -3,
+   "lipClose": 0.2,
+   "arch": 0.45
+  },
+  {
+   "blink": 12,
+   "eyebrow": 19,
+   "aaa": 7.75,
+   "eee": 14.5,
+   "smile": -1.85,
+   "woo": -3.5,
+   "lipClose": 0.17,
+   "arch": 0.5875
+  },
+  {
+   "blink": 14,
+   "eyebrow": 22,
+   "aaa": 10.5,
+   "eee": 17,
+   "smile": -2.1,
+   "woo": -4,
+   "lipClose": 0.14,
+   "arch": 0.725
+  },
+  {
+   "blink": 16,
+   "eyebrow": 25,
+   "aaa": 13.25,
+   "eee": 19.5,
+   "smile": -2.35,
+   "woo": -4.5,
+   "lipClose": 0.11,
+   "arch": 0.8625
+  },
+  {
+   "blink": 18,
+   "eyebrow": 28,
+   "aaa": 16,
+   "eee": 22,
+   "smile": -2.6,
+   "woo": -5,
+   "lipClose": 0.08,
+   "arch": 1
+  }
+ ]
+}

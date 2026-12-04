@@ -1,0 +1,51 @@
+.pw {
+  --p: 0; --ink: #15121c;
+  position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 13vh); z-index: 40;
+  width: min(300px, 76vw); translate: -50% 0;
+  display: grid; justify-items: center; gap: 12px;
+  pointer-events: none;
+  animation: pw-in .45s cubic-bezier(.2, 1.7, .35, 1) both;
+}
+@keyframes pw-in { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+.pw-tip { font: 400 15px/1 "KN Bobohei", "PingFang SC", sans-serif; color: #fff; -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; letter-spacing: .08em; }
+.pw-track {
+  position: relative; width: 100%; height: 16px; border-radius: 999px; overflow: hidden;
+  background: #2a2440; box-shadow: 0 0 0 3.5px #fff, 0 0 0 7px var(--ink), 0 5px 0 7px var(--ink);
+}
+.pw-fill {
+  position: absolute; inset: 0; transform-origin: left; transform: scaleX(var(--p));
+  background: repeating-linear-gradient(115deg, #ffd23a 0 10px, #ffbb1c 10px 20px);
+  transition: transform .25s cubic-bezier(.2, 1.4, .4, 1);
+  animation: pw-stripe .5s linear infinite;
+}
+@keyframes pw-stripe { to { background-position: 21.6px 0; } }
+.pw-dash { position: absolute; left: 6px; right: 6px; top: 50%; height: 2px; translate: 0 -50%; background: repeating-linear-gradient(90deg, rgb(255 255 255 / 40%) 0 6px, transparent 6px 12px); }
+.pw-runner {
+  position: absolute; bottom: 16px; left: calc(var(--p) * 100%); width: 70px; aspect-ratio: 1;
+  translate: -62% 0; transition: left .25s cubic-bezier(.2, 1.4, .4, 1);
+}
+.pw-sprite {
+  position: absolute; inset: 0; background: no-repeat 0 0 / 800% 100%;
+  filter:
+    drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)
+    drop-shadow(2px 0 0 var(--ink)) drop-shadow(-2px 0 0 var(--ink)) drop-shadow(0 2px 0 var(--ink)) drop-shadow(0 -2px 0 var(--ink));
+  animation: pw-run .42s steps(8) infinite, pw-bob .21s ease-in-out infinite alternate;
+}
+.pw-sprite[data-id="nannan"] { background-image: url("/assets/ui/chase/nannan-run.png"); }
+.pw-sprite[data-id="lulu"] { background-image: url("/assets/ui/chase/lulu-run.png"); }
+.pw-sprite[data-id="tete"] { background-image: url("/assets/ui/chase/tete-run.png"); }
+@keyframes pw-run { to { background-position: 114.2857% 0; } }
+@keyframes pw-bob { to { translate: 0 -5%; } }
+.pw-lines {
+  position: absolute; right: 72%; top: 40%; width: 60%; height: 30%;
+  background: repeating-linear-gradient(180deg, transparent 0 20%, #fff 20% 34%, transparent 34% 56%);
+  -webkit-mask: linear-gradient(90deg, transparent, #000); mask: linear-gradient(90deg, transparent, #000);
+  animation: pw-lines .3s linear infinite;
+}
+@keyframes pw-lines { from { transform: translateX(16%); } to { transform: translateX(-28%); opacity: .3; } }
+.pw-dust { position: absolute; left: 22%; bottom: 0; width: 22%; aspect-ratio: 1; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px var(--ink); animation: pw-dust .42s ease-out infinite; }
+@keyframes pw-dust { from { transform: scale(.4); opacity: 1; } to { transform: translate(-140%, -50%) scale(.05); opacity: 0; } }
+.pw.is-done .pw-runner { animation: pw-dash .36s cubic-bezier(.5, -.4, .7, 1) forwards; }
+@keyframes pw-dash { to { transform: translateX(260px) translateY(-30px) scale(1.2); opacity: 0; } }
+.pw.is-done { animation: pw-out .36s .05s cubic-bezier(.6, -.4, .8, .4) forwards; }
+@keyframes pw-out { to { transform: scale(.6); opacity: 0; } }

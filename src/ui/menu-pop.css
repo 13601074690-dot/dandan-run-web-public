@@ -1,0 +1,367 @@
+/* ==========================================================================
+   大厅 / 选角 / 设置 / 道具说明 · 第二轮 UI（2026-11-15，DANDAN-2 第二条）
+   用户：不要歪斜与不规则圆形、墨渍；保留简约；规则圆角几何 + 厚黑描边，白填充厚黑描边美式漫画字，
+   动效细节多但不乱，一切都是“弹弹”的。与跑局 HUD 的 pop-hud.css 同一套语法。
+   本文件最后引入（main.ts / ui-preview），只覆盖皮肤与间距，不改 DOM 与交互。
+
+   间距体系（全项目 UI 统一）：
+     --mp-gap-s 8px · --mp-gap 12px · --mp-gap-l 16px · --mp-gap-xl 24px
+     屏幕安全边距 --mp-edge = 16px（手机）/ 2.4vu（电脑）；同组元素一律等距。
+   尺寸体系：主按钮 72px、次按钮 60px、提示条 44px、图标按钮 / 箭头 48px、最小可点 44px。
+   ========================================================================== */
+.menu-root {
+  --mp-ink: #15121c;
+  --mp-paper: #fffaf0;
+  --mp-muted: #5a5468;
+  --mp-yellow: #ffd23a;
+  --mp-line: 4px;
+  --mp-line-s: 3px;
+  --mp-gap-s: 8px;
+  --mp-gap: 12px;
+  --mp-gap-l: 16px;
+  --mp-gap-xl: 24px;
+  --mp-edge: 16px;
+  --mp-spring: cubic-bezier(.2, 1.7, .35, 1);
+  --mp-primary-h: 72px;
+  --mp-panel-h: 60px;
+  --mp-tip-h: 44px;
+  --mp-icon: 48px;
+}
+
+/* ---------- 去掉歪斜、墨团、墨滴 ---------- */
+.menu-root .ink-splat { display: none !important; }
+.menu-root .ink-btn, .menu-root .ink-tip, .menu-root .ink-card, .menu-root .ink-back { --tilt: 0deg !important; rotate: none !important; }
+.menu-root .ink-btn__blob { border-radius: 50% !important; }
+
+/* ---------- 按钮：规则圆角 + 厚黑描边 + 硬投影，按下压扁回弹 ---------- */
+.menu-root .ink-btn {
+  border-radius: 22px !important;
+  transition: transform .2s var(--mp-spring), box-shadow .2s var(--mp-spring) !important;
+}
+.menu-root .ink-btn--primary {
+  background: var(--mp-yellow) !important; color: var(--mp-ink) !important;
+  box-shadow: inset 0 -5px 0 rgb(0 0 0 / 12%), inset 0 3px 0 rgb(255 255 255 / 45%),
+    0 0 0 var(--mp-line) var(--mp-ink), 0 7px 0 var(--mp-line) var(--mp-ink) !important;
+}
+.menu-root .ink-btn--primary .ink-btn__label {
+  color: #fff !important; -webkit-text-stroke: .2em var(--mp-ink); paint-order: stroke fill;
+  text-shadow: 0 .07em 0 var(--mp-ink), 0 .12em 0 var(--mp-ink) !important; letter-spacing: .04em;
+}
+.menu-root .ink-btn--primary .ink-btn__sub { color: var(--mp-ink) !important; opacity: .78; }
+.menu-root .ink-btn--primary .ink-btn__go { background: var(--mp-ink) !important; color: var(--mp-yellow) !important; border-radius: 50% !important; }
+.menu-root .ink-btn--panel {
+  background: var(--mp-paper) !important; color: var(--mp-ink) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  box-shadow: 0 0 0 var(--mp-line) var(--mp-ink), 0 6px 0 var(--mp-line) var(--mp-ink) !important;
+}
+.menu-root .ink-btn--panel .ink-btn__label { color: var(--mp-ink) !important; text-shadow: none !important; }
+.menu-root .ink-btn--panel .ink-btn__sub { color: var(--mp-muted) !important; }
+.menu-root .ink-btn--panel .ink-btn__sub b { color: var(--mp-ink) !important; }
+.menu-root .ink-btn--panel .ink-btn__sub i { color: var(--char-deep, var(--mp-ink)) !important; }
+.menu-root .ink-btn--panel .ink-btn__go { background: var(--mp-ink) !important; color: #fff !important; border-radius: 50% !important; }
+.menu-root .ink-btn:active {
+  scale: 1 !important; transform: translateY(5px) scale(.98) !important;
+  box-shadow: 0 0 0 var(--mp-line) var(--mp-ink), 0 2px 0 var(--mp-line) var(--mp-ink) !important;
+}
+.menu-root .ink-avatar { border-radius: 50% !important; box-shadow: 0 0 0 var(--mp-line-s) var(--mp-ink) !important; }
+
+/* ---------- 图标按钮 / 返回 / 箭头：白底圆 + 厚黑圈 ---------- */
+.menu-root .ink-icon-btn, .menu-root .ink-arrow, .menu-root .ink-back, .menu-root .ink-close {
+  background: #fff !important; color: var(--mp-ink) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  box-shadow: 0 0 0 var(--mp-line-s) var(--mp-ink), 0 4px 0 var(--mp-line-s) var(--mp-ink) !important;
+  transition: transform .2s var(--mp-spring) !important;
+}
+.menu-root .ink-icon-btn, .menu-root .ink-arrow { width: var(--mp-icon) !important; height: var(--mp-icon) !important; padding: 12px !important; }
+.menu-root .ink-icon-btn svg, .menu-root .ink-arrow svg, .menu-root .ink-back svg, .menu-root .ink-close svg { filter: none !important; }
+.menu-root .ink-icon-btn:active, .menu-root .ink-arrow:active, .menu-root .ink-back:active, .menu-root .ink-close:active {
+  scale: 1 !important; transform: translateY(3px) scale(.92) !important;
+  box-shadow: 0 0 0 var(--mp-line-s) var(--mp-ink), 0 1px 0 var(--mp-line-s) var(--mp-ink) !important;
+}
+.menu-root .ink-rail { top: calc(var(--mp-edge) + var(--safe-top, 0px)) !important; right: max(var(--mp-edge), env(safe-area-inset-right)) !important; gap: var(--mp-gap-l) !important; }
+.menu-root .ink-back { height: var(--mp-icon) !important; padding: 0 16px 0 6px !important; gap: var(--mp-gap-s) !important; }
+.menu-root .ink-back__arrow { background: var(--mp-ink) !important; color: #fff !important; border-radius: 50% !important; }
+.menu-root .ink-back__label { color: var(--mp-ink) !important; -webkit-text-stroke: 0 !important; text-shadow: none !important; }
+.menu-root .ink-close:hover { transform: scale(1.08) !important; background: var(--mp-yellow) !important; }
+
+/* ---------- 卡片：纸白 + 厚黑描边 + 硬投影（同暂停 / 结算卡） ---------- */
+.menu-root .ink-card {
+  background: var(--mp-paper) !important; color: var(--mp-ink) !important;
+  border-radius: 24px !important;
+  box-shadow: 0 0 0 var(--mp-line) var(--mp-ink), 0 8px 0 var(--mp-line) var(--mp-ink), 0 24px 40px rgb(0 0 0 / 35%) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+.menu-root .ink-card::before { content: none !important; }
+
+/* ---------- 提示条 ---------- */
+.menu-root .ink-tip {
+  min-height: var(--mp-tip-h) !important; padding: 6px 16px 6px 6px !important; gap: var(--mp-gap-s) !important;
+  border-radius: 999px !important; background: var(--mp-paper) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  box-shadow: 0 0 0 var(--mp-line-s) var(--mp-ink), 0 4px 0 var(--mp-line-s) var(--mp-ink) !important;
+}
+.menu-root .ink-tip__badge { border-radius: 999px !important; background: var(--mp-yellow) !important; color: var(--mp-ink) !important; box-shadow: 0 0 0 2.5px var(--mp-ink) !important; transform: none !important; }
+.menu-root .ink-tip__text { color: var(--mp-ink) !important; }
+
+/* 大厅：用实体投影占用后的净距排按钮组。 */
+.menu-root .ink-lobby-head { top: calc(var(--mp-edge) + var(--safe-top, 0px)) !important; left: max(var(--mp-edge), env(safe-area-inset-left)) !important; }
+.menu-root .ink-lobby-dock {
+  left: max(var(--mp-edge), env(safe-area-inset-left)) !important; right: max(var(--mp-edge), env(safe-area-inset-right)) !important;
+  bottom: calc(var(--mp-edge) + var(--safe-bottom, 0px) + 7px) !important; gap: var(--mp-gap-xl) !important;
+}
+.menu-root #lobby-run.ink-btn { min-height: var(--mp-primary-h) !important; }
+.menu-root #open-select.ink-btn { min-height: var(--mp-panel-h) !important; }
+.menu-root .ink-subchip { border-radius: 999px !important; box-shadow: 0 0 0 var(--mp-line-s) var(--mp-ink), 0 4px 0 var(--mp-line-s) var(--mp-ink) !important; transform: none !important; }
+
+/* ---------- 选角 ---------- */
+.menu-root .ink-select-head {
+  top: calc(var(--mp-edge) + var(--safe-top, 0px)) !important;
+  left: max(var(--mp-edge), env(safe-area-inset-left)) !important; right: max(var(--mp-edge), env(safe-area-inset-right)) !important;
+}
+/* 标题：角色色规则胶囊 + 白填充厚黑描边漫画字 */
+.menu-root .ink-head-title {
+  padding: 6px 16px 7px; border-radius: 999px; background: var(--char-body, var(--mp-yellow));
+  box-shadow: 0 0 0 var(--mp-line-s) var(--mp-ink), 0 4px 0 var(--mp-line-s) var(--mp-ink);
+}
+.menu-root .ink-head-title b { font-size: 20px !important; -webkit-text-stroke: 5px var(--mp-ink) !important; text-shadow: 0 2px 0 var(--mp-ink) !important; }
+.menu-root .ink-head-title i { display: none !important; }
+.menu-root .ink-arrow.prev { left: max(var(--mp-edge), env(safe-area-inset-left)) !important; }
+.menu-root .ink-arrow.next { right: max(var(--mp-edge), env(safe-area-inset-right)) !important; }
+.menu-root .ink-prop--left { left: max(var(--mp-edge), env(safe-area-inset-left)) !important; }
+.menu-root .ink-prop--right { right: max(var(--mp-edge), env(safe-area-inset-right)) !important; }
+.menu-root .ink-prop__ring { box-shadow: 0 0 0 var(--mp-line-s) var(--mp-ink), 0 4px 0 var(--mp-line-s) var(--mp-ink) !important; }
+.menu-root .ink-prop { gap: var(--mp-gap) !important; }
+.menu-root .ink-prop__name { color: #fff !important; -webkit-text-stroke: 4px var(--mp-ink) !important; paint-order: stroke fill; text-shadow: 0 2px 0 var(--mp-ink) !important; transform: none !important; }
+.menu-root .ink-prop__kind {
+  border-radius: 999px !important; background: #fff !important; color: var(--mp-ink) !important;
+  box-shadow: 0 0 0 2.5px var(--mp-ink) !important; transform: none !important; -webkit-text-stroke: 0 !important;
+}
+/* 名片：纸卡；名字白填充厚黑描边；与开跑按钮等距 */
+.menu-root .ink-select-run {
+  left: max(var(--mp-edge), env(safe-area-inset-left)) !important; right: max(var(--mp-edge), env(safe-area-inset-right)) !important;
+  bottom: calc(var(--mp-edge) + var(--safe-bottom, 0px) + 7px) !important; min-height: var(--mp-primary-h) !important;
+}
+.menu-root .ink-select-card {
+  left: max(var(--mp-edge), env(safe-area-inset-left)) !important; right: max(var(--mp-edge), env(safe-area-inset-right)) !important;
+  bottom: calc(var(--mp-edge) + var(--safe-bottom, 0px) + var(--mp-primary-h) + 7px + var(--mp-gap-xl) + 12px) !important;
+  padding: var(--mp-gap-l) var(--mp-gap-l) var(--mp-gap-l) !important;
+}
+.menu-root .ink-select-cn { color: #fff !important; -webkit-text-stroke: .2em var(--mp-ink) !important; paint-order: stroke fill; text-shadow: 0 .08em 0 var(--mp-ink) !important; }
+.menu-root .ink-select-latin, .menu-root .ink-select-latin span { color: var(--char-body, var(--mp-ink)) !important; -webkit-text-stroke: 4px var(--mp-ink) !important; paint-order: stroke fill; }
+.menu-root .ink-select-quip { color: var(--mp-ink) !important; margin-top: var(--mp-gap-s) !important; }
+.menu-root .ink-select-tagline { color: var(--mp-muted) !important; margin-top: 4px !important; }
+.menu-root .ink-roster { top: var(--mp-gap-l) !important; right: var(--mp-gap-l) !important; gap: var(--mp-gap-s) !important; }
+/* 角色切换钮：最小 44px 可点（审计：原 34px） */
+.menu-root .ink-chip-btn { width: 44px !important; height: 44px !important; opacity: .6; }
+.menu-root .ink-chip-btn b { font-size: 18px !important; }
+.menu-root .ink-chip-btn.on { opacity: 1; transform: translateY(-2px) scale(1.06) !important; }
+.menu-root .ink-select-name { padding-right: calc(3 * 44px + 2 * var(--mp-gap-s) + 8px) !important; }
+.menu-root .ink-counter b { color: #fff !important; }
+
+/* ---------- 弹窗：设置 / 道具说明 ---------- */
+.menu-root .ink-modal { background: rgb(12 9 20 / 58%) !important; }
+.menu-root .ink-settings, .menu-root .ink-prop-sheet { padding: var(--mp-gap-xl) !important; }
+.menu-root .ink-settings-head, .menu-root .ink-prop-sheet__head { margin: 0 0 var(--mp-gap-l) 0 !important; gap: var(--mp-gap-s) var(--mp-gap-l) !important; align-items: center !important; }
+.menu-root .ink-settings-head h2, .menu-root .ink-prop-sheet__head h2 {
+  color: #fff !important; -webkit-text-stroke: 7px var(--mp-ink) !important; paint-order: stroke fill;
+  text-shadow: 0 3px 0 var(--mp-ink) !important;
+}
+.menu-root .ink-settings-head i, .menu-root .ink-prop-sheet__head i { margin-left: 0 !important; color: var(--mp-muted) !important; -webkit-text-stroke: 0 !important; }
+.menu-root .ink-row { padding: var(--mp-gap) 0 !important; gap: var(--mp-gap-l) !important; border-top: 2px solid rgb(21 18 28 / 12%) !important; }
+.menu-root .ink-row__copy b { color: var(--mp-ink) !important; }
+.menu-root .ink-row__copy span { color: var(--mp-muted) !important; }
+.menu-root .ink-seg {
+  border-radius: 999px !important; background: #fff !important; padding: 4px !important;
+  box-shadow: 0 0 0 var(--mp-line-s) var(--mp-ink) !important;
+}
+.menu-root .ink-seg button { min-height: 44px !important; min-width: 72px !important; border-radius: 999px !important; color: var(--mp-muted) !important; }
+.menu-root .ink-seg button.on { color: var(--mp-ink) !important; }
+.menu-root .ink-seg__thumb { border-radius: 999px !important; background: var(--mp-yellow) !important; box-shadow: 0 0 0 2.5px var(--mp-ink) !important; }
+.menu-root .ink-settings-note { margin: var(--mp-gap) 0 var(--mp-gap-l) !important; color: var(--mp-muted) !important; border-top: 2px solid rgb(21 18 28 / 12%) !important; padding-top: var(--mp-gap) !important; }
+.menu-root .ink-settings-note b { color: var(--mp-ink) !important; }
+.menu-root .ink-btn--wide { min-height: 60px !important; }
+.menu-root .ink-prop-sheet__chips { gap: var(--mp-gap-s) !important; margin: var(--mp-gap) 0 !important; }
+.menu-root .ink-prop-sheet__chips > * { border-radius: 999px !important; box-shadow: 0 0 0 2.5px var(--mp-ink) !important; transform: none !important; }
+.menu-root .ink-prop-sheet__summary { color: var(--mp-ink) !important; margin: 0 0 var(--mp-gap) !important; }
+.menu-root .ink-prop-sheet__details { margin: 0 0 var(--mp-gap) !important; }
+.menu-root .ink-prop-sheet__details li { color: var(--mp-ink) !important; }
+.menu-root .ink-prop-sheet__details li::before { border-radius: 50% !important; }
+.menu-root .ink-prop-sheet__note { color: var(--mp-muted) !important; margin: 0 !important; }
+.menu-root .ink-prop-sheet__ring { box-shadow: 0 0 0 var(--mp-line) var(--mp-ink), 0 6px 0 var(--mp-line) var(--mp-ink) !important; }
+.menu-root .ink-close { width: 44px !important; height: 44px !important; top: var(--mp-gap-l) !important; right: var(--mp-gap-l) !important; }
+.menu-root .ink-modal.shown .ink-card { animation: mp-card-in .5s var(--mp-spring) both; }
+@keyframes mp-card-in { 0% { transform: translateY(30px) scale(.82); opacity: 0; } 100% { transform: none; opacity: 1; } }
+
+/* 键盘提示 kbd：规则圆角 */
+.menu-root .ink-key { border-radius: 8px !important; transform: none !important; }
+
+/* ---------- 电脑：同一套间距按 vu 放大 ---------- */
+@media (min-width: 900px) and (min-aspect-ratio: 4/3) {
+  .menu-root { --mp-edge: max(24px, calc(var(--u) * 3.4)); --mp-primary-h: max(72px, calc(var(--u) * 8.6)); --mp-panel-h: max(60px, calc(var(--u) * 7)); --mp-icon: max(48px, calc(var(--u) * 5.4)); }
+  .menu-root .ink-lobby-head { top: var(--mp-edge) !important; left: var(--mp-edge) !important; }
+  .menu-root .ink-lobby-dock { left: var(--mp-edge) !important; right: auto !important; bottom: var(--mp-edge) !important; }
+  .menu-root .ink-rail { top: var(--mp-edge) !important; right: var(--mp-edge) !important; }
+  .menu-root .ink-select-head { top: var(--mp-edge) !important; left: var(--mp-edge) !important; right: var(--mp-edge) !important; }
+  .menu-root .ink-select-card { left: var(--mp-edge) !important; right: auto !important; bottom: var(--mp-edge) !important; }
+  .menu-root .ink-select-run { left: auto !important; right: var(--mp-edge) !important; bottom: var(--mp-edge) !important; }
+  .menu-root .ink-arrow.prev { left: calc(50% - var(--u) * 46) !important; }
+  .menu-root .ink-arrow.next { right: calc(50% - var(--u) * 46) !important; }
+  .menu-root .ink-prop--left { left: calc(50% - var(--u) * 34) !important; }
+  .menu-root .ink-prop--right { right: calc(50% - var(--u) * 34) !important; }
+}
+@media (max-height: 600px) {
+  .menu-root { --mp-primary-h: 60px; --mp-gap-xl: 20px; }
+}
+:root.reduce-motion .menu-root .ink-modal.shown .ink-card { animation: none !important; }
+
+/* ---------- 第 2 遍（审计）：去掉剩余歪斜；名片名字行与切换钮同高，避免压到台词 ---------- */
+.menu-root .ink-subchip, .menu-root .ink-tip__badge { rotate: none !important; }
+.menu-root .ink-icon-btn:hover { transform: translateY(-2px) scale(1.08) !important; }
+.menu-root .ink-btn--panel:hover .ink-avatar, .menu-root .ink-btn:hover .ink-btn__icon { transform: scale(1.1) !important; }
+.menu-root .ink-select-name {
+  min-height: 48px;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  gap: 6px 12px;
+}
+.menu-root .ink-select-cn { flex: none; white-space: nowrap; }
+.menu-root .ink-select-latin { flex: none; white-space: nowrap; }
+.menu-root .ink-prop-chip { background: var(--mp-ink) !important; color: #fff !important; box-shadow: 0 0 0 2.5px var(--mp-ink) !important; padding: 6px 12px 7px !important; }
+.menu-root .ink-prop-chip--element { background: var(--prop-accent, var(--mp-yellow)) !important; color: var(--mp-ink) !important; }
+.menu-root .ink-prop-chip--owner { background: var(--char-body, var(--mp-ink)) !important; color: #fff !important; }
+/* 大厅字标上不再挂波普泡泡（审计：贴屏幕顶边出界） */
+.menu-root .ink-logo--lobby .tp-bubble { display: none !important; }
+/* ---------- 2026-11-15 游戏感动效（用户：UI 无趣，多加游戏相关动效） ---------- */
+/* 主按钮：每 3.6 s 一道高光扫过；奔跑小人原地小跑；箭头往前顶 */
+.menu-root .ink-btn--primary {
+  background:
+    linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 70%) 48%, rgb(255 255 255 / 0%) 58%) -160% 0 / 55% 100% no-repeat,
+    var(--mp-yellow) !important;
+  animation: ink-in-up .62s var(--spring) calc(var(--i, 0) * 60ms + 90ms) backwards, mp-shine 3.6s ease-in-out 1s infinite;
+}
+@keyframes mp-shine { 0%, 62% { background-position: -160% 0, 0 0; } 82%, 100% { background-position: 260% 0, 0 0; } }
+.menu-root .ink-btn--primary .ink-btn__icon svg { animation: mp-jog .42s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+@keyframes mp-jog { from { transform: translateY(0) rotate(-6deg); } to { transform: translateY(-4px) rotate(6deg); } }
+.menu-root .ink-btn__go { animation: mp-nudge 1.6s var(--mp-spring) infinite; }
+@keyframes mp-nudge { 0%, 70%, 100% { transform: translateX(0); } 80% { transform: translateX(5px); } 90% { transform: translateX(-1px); } }
+/* 名字小签每隔几秒点一下头；角色切换钮选中时弹一下 */
+.menu-root .ink-subchip { animation: mp-nod 4.2s var(--mp-spring) infinite; transform-origin: 50% 100%; }
+@keyframes mp-nod { 0%, 86%, 100% { transform: none; } 90% { transform: scale(1.08, .92); } 95% { transform: scale(.96, 1.05); } }
+.menu-root .ink-chip-btn.on { animation: mp-chip-on .5s var(--mp-spring); }
+@keyframes mp-chip-on { 0% { transform: scale(.7); } 100% { transform: translateY(-2px) scale(1.06); } }
+/* 道具盘：类别小签轻轻上下浮，提示可点 */
+.menu-root .ink-prop__kind { animation: mp-float 1.8s ease-in-out infinite alternate; }
+.menu-root .ink-prop--right .ink-prop__kind { animation-delay: -.9s; }
+@keyframes mp-float { to { transform: translateY(-3px); } }
+/* 图标按钮：悬停时齿轮转半圈、喇叭抖一抖 */
+.menu-root #menu-gear:hover svg { transition: transform .5s var(--mp-spring); transform: rotate(90deg); }
+.menu-root #menu-sound:hover svg { animation: mp-shake .3s ease-in-out 2; }
+@keyframes mp-shake { 25% { transform: rotate(-12deg); } 75% { transform: rotate(12deg); } }
+:root.reduce-motion .menu-root .ink-btn--primary, :root.reduce-motion .menu-root .ink-btn__go,
+:root.reduce-motion .menu-root .ink-subchip, :root.reduce-motion .menu-root .ink-prop__kind,
+:root.reduce-motion .menu-root .ink-btn--primary .ink-btn__icon svg { animation: none !important; }
+/* Street-print details are clipped to each face, clear of its labels and hit area. */
+.menu-root .ink-lobby-dock .ink-btn,
+.menu-root .ink-select-run {
+  border-radius: 13px 23px 11px 22px !important;
+}
+.menu-root .ink-lobby-dock .ink-btn--primary,
+.menu-root .ink-select-run,
+.menu-root .ink-modal .ink-btn--primary {
+  background:
+    linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 70%) 48%, transparent 58%) -160% 0 / 55% 100% no-repeat,
+    repeating-linear-gradient(128deg, transparent 0 8px, rgb(21 18 28 / 15%) 8px 11px) right bottom / 24% 25% no-repeat,
+    var(--mp-yellow) !important;
+}
+.menu-root #open-select.ink-btn,
+.menu-root .ink-select-card {
+  background:
+    linear-gradient(108deg, var(--char-body, var(--mp-yellow)) 0 11px, var(--mp-ink) 11px 13px, transparent 13px),
+    var(--mp-paper) !important;
+}
+.menu-root .ink-select-card {
+  border-radius: 10px 24px 12px 22px !important;
+  padding-left: var(--mp-gap-xl) !important;
+}
+.menu-root .ink-select.revealing .ink-select-card {
+  animation: ink-card-in .44s var(--mp-spring) both;
+}
+
+.menu-root .ink-modal .ink-card {
+  border-radius: 10px 24px 12px 24px !important;
+  background:
+    repeating-linear-gradient(128deg, transparent 0 7px, rgb(21 18 28 / 13%) 7px 10px) right 12px bottom 4px / 56px 10px no-repeat,
+    linear-gradient(123deg, var(--prop-accent, var(--mp-yellow)) 0 15px, var(--mp-ink) 15px 17px, transparent 17px),
+    var(--mp-paper) !important;
+  max-height: 100%;
+  overscroll-behavior: contain;
+  overflow: auto;
+}
+.menu-root .ink-modal .ink-settings-head,
+.menu-root .ink-modal .ink-prop-sheet__head { flex-wrap: wrap; }
+.menu-root .ink-modal .ink-prop-sheet__head { margin-right: calc(44px + var(--mp-gap-l)) !important; }
+.menu-root .ink-seg button:focus-visible,
+.menu-root .ink-btn:focus-visible,
+.menu-root .ink-icon-btn:focus-visible,
+.menu-root .ink-arrow:focus-visible,
+.menu-root .ink-back:focus-visible,
+.menu-root .ink-close:focus-visible,
+.menu-root .ink-chip-btn:focus-visible {
+  outline: 2px solid #fff !important;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 7px var(--mp-ink) !important;
+}
+.menu-root .ink-seg button:focus-visible { z-index: 2; outline-color: var(--mp-ink) !important; outline-offset: 0; box-shadow: none !important; }
+
+@media (max-width: 400px) {
+  .menu-root .ink-select-name {
+    gap: 5px 10px;
+    padding-right: calc(3 * 44px + 3 * var(--mp-gap-s)) !important;
+  }
+  .menu-root .ink-select-latin { font-size: 17px; }
+  .menu-root .ink-settings .ink-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: var(--mp-gap-s) !important;
+  }
+  .menu-root .ink-settings .ink-seg { align-self: flex-end; }
+}
+
+@media (max-height: 390px) {
+  .menu-root .ink-lobby-dock { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .menu-root .ink-lobby-dock .ink-btn { min-width: 0; }
+}
+
+/* Keep the runners in the logo inside the safe frame. */
+.menu-root .ink-logo--lobby .title-mark { margin-top: max(31px, calc(var(--u) * 4.2)); }
+.menu-root .ink-logo--lobby .tp--lobby { left: -2%; right: -2%; top: -54%; }
+.menu-root .ink-select-head { gap: clamp(8px, 2.8vw, 16px); }
+.menu-root .ink-head-title b,
+.menu-root .ink-back__label { white-space: nowrap; }
+
+@media (min-height: 601px) and (max-width: 580px) {
+  .menu-root .ink-prop { top: calc(53% - 10px); }
+}
+@media (min-height: 520px) and (max-height: 600px) and (orientation: portrait) {
+  .menu-root .ink-arrow { top: calc(49% - 71px); }
+  .menu-root .ink-prop:not([hidden]) { --ring: 52px; display: flex; top: 49%; gap: 8px !important; }
+}
+@media (max-width: 360px) {
+  .menu-root .ink-select-head { gap: 8px; }
+  .menu-root .ink-back { padding-right: 10px !important; }
+  .menu-root .ink-back__label { font-size: 15px; }
+  .menu-root .ink-head-title { padding-inline: 10px; }
+  .menu-root .ink-head-title b { font-size: 17px !important; }
+  .menu-root .ink-counter { min-width: 0; }
+  .menu-root .ink-select-run .ink-btn__label { white-space: normal; font-size: 23px; }
+}
+
+@media (max-height: 420px) and (orientation: landscape) {
+  .menu-root .ink-settings { padding: 16px 20px !important; }
+  .menu-root .ink-settings .ink-settings-head { margin-bottom: 8px !important; }
+  .menu-root .ink-settings .ink-row { padding: 8px 0 !important; }
+  .menu-root .ink-settings .ink-settings-note { margin: 6px 0 12px !important; }
+  .menu-root .ink-settings #settings-close { min-height: 48px !important; }
+}

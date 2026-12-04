@@ -1,0 +1,101 @@
+/* ==========================================================================
+   德穆兰战车顶部车道来车预警标（INKWAVE 街头漫画贴纸风格）
+   ========================================================================== */
+#ui .chariot-warn-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  overflow: hidden;
+}
+#ui .chariot-warn-layer[hidden] { display: none; }
+#ui .chariot-warn-layer.is-paused * { animation-play-state: paused !important; }
+
+#ui .cw-badge {
+  position: absolute;
+  top: clamp(54px, 7.6vh, 68px);
+  left: var(--cw-x, 50%);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transition: left 0.08s linear;
+}
+
+#ui .cw-card {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px 4px 7px;
+  background: linear-gradient(170deg, #ff3b54 0%, #d91e3a 100%);
+  border: 3px solid #111018;
+  border-radius: 11px;
+  box-shadow: 0 0 0 2px #ffffff, 3px 4px 0 #111018;
+  color: #fffaf0;
+  font-family: "KN Bobohei", "ZCOOL KuaiLe", system-ui, sans-serif;
+  animation: cw-pulse 0.46s cubic-bezier(0.25, 1.4, 0.4, 1) infinite alternate;
+}
+
+#ui .cw-badge.is-charging .cw-card {
+  background: linear-gradient(170deg, #ff2244 0%, #a80e29 100%);
+  box-shadow: 0 0 0 2.5px #ffe44d, 0 0 18px rgb(255 59 84 / 75%), 3px 4px 0 #111018;
+  animation: cw-charge-pulse 0.24s cubic-bezier(0.25, 1.5, 0.4, 1) infinite alternate;
+}
+
+#ui .cw-icon {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  filter: drop-shadow(1px 1.5px 0 #111018);
+}
+
+#ui .cw-copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+}
+
+#ui .cw-title {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: #ffe44d;
+  text-shadow: 1.5px 1.5px 0 #111018;
+  white-space: nowrap;
+}
+
+#ui .cw-dist {
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffffff;
+  text-shadow: 1px 1px 0 #111018;
+  white-space: nowrap;
+}
+
+#ui .cw-chevrons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: -2px;
+}
+
+#ui .cw-chevrons svg {
+  width: 26px;
+  height: 18px;
+  animation: cw-arrow-bob 0.36s ease-in-out infinite alternate;
+}
+
+@keyframes cw-pulse {
+  from { transform: scale(0.96) rotate(-1.5deg); }
+  to { transform: scale(1.06) rotate(1.5deg); }
+}
+
+@keyframes cw-charge-pulse {
+  from { transform: scale(0.98) rotate(-2.5deg); }
+  to { transform: scale(1.13) rotate(2.5deg); }
+}
+
+@keyframes cw-arrow-bob {
+  from { transform: translateY(-1px); opacity: 0.85; }
+  to { transform: translateY(4px); opacity: 1; }
+}

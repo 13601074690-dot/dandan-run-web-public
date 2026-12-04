@@ -1,0 +1,113 @@
+{
+ "schemaVersion": 1,
+ "id": "nannan",
+ "source": "LivePortrait (KlingTeam) expression editing via ComfyUI-AdvancedLivePortrait slider maths, local CPU",
+ "head": "Head",
+ "faceMesh": "NativeContinuousBody",
+ "faceVertices": 8232,
+ "frame": {
+  "center": [
+   -0.0007108459428975839,
+   0.0008196076842680371,
+   0.0001573419909139838
+  ],
+  "right": [
+   0.08328375937576515,
+   -0.08053876336584198,
+   -0.9932659880514084
+  ],
+  "up": [
+   -0.9958147539260633,
+   -0.044374103061798814,
+   -0.07989940450738744
+  ],
+  "front": [
+   -0.037640288088880446,
+   0.9957632482538014,
+   -0.0838973309445796
+  ],
+  "half": 0.0032655108903880993
+ },
+ "rect": [
+  0.2490234375,
+  0.208984375,
+  0.5712890625
+ ],
+ "atlas": {
+  "file": "nannan-shock.jpg",
+  "cols": 4,
+  "rows": 2,
+  "cell": 512,
+  "frames": 8
+ },
+ "mask": {
+  "file": "nannan-shock-mask.png",
+  "size": 256
+ },
+ "relief": {
+  "file": "nannan-shock-relief.bin",
+  "size": 128,
+  "encoding": "uint16le [target (q.z+1)/2, weight]"
+ },
+ "keys": {
+  "neutral": 0,
+  "startled": 3,
+  "terrified": 7
+ },
+ "params": [
+  {},
+  {
+   "blink": 3.333333333333333,
+   "eyebrow": 5,
+   "aaa": 15,
+   "woo": 1.3333333333333333,
+   "smile": -0.09999999999999999
+  },
+  {
+   "blink": 6.666666666666666,
+   "eyebrow": 10,
+   "aaa": 30,
+   "woo": 2.6666666666666665,
+   "smile": -0.19999999999999998
+  },
+  {
+   "blink": 10,
+   "eyebrow": 15,
+   "aaa": 45,
+   "woo": 4,
+   "smile": -0.3
+  },
+  {
+   "blink": 10.75,
+   "eyebrow": 16.5,
+   "aaa": 63.75,
+   "woo": 6.25,
+   "smile": -0.3,
+   "eee": -0.75
+  },
+  {
+   "blink": 11.5,
+   "eyebrow": 18,
+   "aaa": 82.5,
+   "woo": 8.5,
+   "smile": -0.3,
+   "eee": -1.5
+  },
+  {
+   "blink": 12.25,
+   "eyebrow": 19.5,
+   "aaa": 101.25,
+   "woo": 10.75,
+   "smile": -0.3,
+   "eee": -2.25
+  },
+  {
+   "blink": 13,
+   "eyebrow": 21,
+   "aaa": 120,
+   "woo": 13,
+   "eee": -3,
+   "smile": -0.3
+  }
+ ]
+}

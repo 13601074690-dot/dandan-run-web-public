@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#07080b" />
+    <title>氮氮快跑 DANDAN RUN · 游戏介绍</title>
+    <meta
+      name="description"
+      content="三个欠揍的家伙在浮力实验室 B2 的玻璃栈道上乱扔喷漆罐。三车道竖屏跑酷、二段跳、贴地翻滚，还有一条没有尽头的无限走廊。"
+    />
+    <meta property="og:title" content="氮氮快跑 DANDAN RUN · 游戏介绍" />
+    <meta
+      property="og:description"
+      content="三个欠揍的家伙在玻璃栈道上乱扔喷漆罐，你只管拔腿就跑。竖屏无限跑酷 Web 版开发中。"
+    />
+    <meta property="og:type" content="website" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23121a22'/%3E%3Ccircle cx='32' cy='34' r='18' fill='%2336a4f0'/%3E%3Ccircle cx='24' cy='17' r='7' fill='%2366cf6b'/%3E%3Ccircle cx='40' cy='17' r='7' fill='%2366cf6b'/%3E%3Ccircle cx='32' cy='26' r='10' fill='%23fff2d8'/%3E%3Ccircle cx='28' cy='26' r='2.4' fill='%23121a22'/%3E%3Ccircle cx='36' cy='26' r='2.4' fill='%23121a22'/%3E%3C/svg%3E"
+    />
+    <link rel="preload" href="/assets/fonts/ZCOOLKuaiLe-Subset.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="/assets/fonts/LuckiestGuy-Subset.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="stylesheet" href="/styles.css" />
+    <script>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <svg class="sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-lane" viewBox="0 0 24 24">
+        <path d="M3.4 8.2h13.2M16.6 8.2l-3.2-3.2M16.6 8.2l-3.2 3.2" />
+        <path d="M20.6 15.8H7.4M7.4 15.8l3.2-3.2M7.4 15.8l3.2 3.2" />
+      </symbol>
+      <symbol id="i-jump" viewBox="0 0 24 24">
+        <path d="M12 20V7M6.2 12.4 12 6.4l5.8 6M6.6 3.4h10.8" />
+      </symbol>
+      <symbol id="i-roll" viewBox="0 0 24 24">
+        <path d="M3.2 4.8h17.6M3.2 9h3.4M3.2 13.2h4.8" />
+        <rect x="8.6" y="12.6" width="12" height="6.2" rx="3.1" />
+        <circle cx="17.4" cy="8.9" r="2.4" />
+      </symbol>
+      <symbol id="i-coin" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8.2" />
+        <path d="M12 8.2l1.1 2.3 2.5.3-1.8 1.8.5 2.5-2.3-1.2-2.3 1.2.5-2.5-1.8-1.8 2.5-.3Z" />
+      </symbol>
+      <symbol id="i-down" viewBox="0 0 24 24">
+        <path d="M12 4.5v15M6.2 13.4 12 19.2l5.8-5.8" />
+      </symbol>
+      <symbol id="i-up" viewBox="0 0 24 24">
+        <path d="M12 19.5v-15M6.2 10.6 12 4.8l5.8 5.8" />
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24">
+        <path d="M5 5l14 14M19 5 5 19" />
+      </symbol>
+      <symbol id="i-star" viewBox="0 0 24 24">
+        <path d="M12 3.4l1.9 5.1 5.4.3-4.2 3.5 1.4 5.2-4.5-3-4.5 3 1.4-5.2-4.2-3.5 5.4-.3Z" />
+      </symbol>
+    </svg>
+
+    <header class="site-head" id="site-head">
+      <div class="head-inner">
+        <a class="brand" href="#top" aria-label="氮氮快跑，回到顶部">
+          <span class="brand-cn">氮氮快跑</span>
+          <span class="brand-en">DANDAN RUN</span>
+        </a>
+        <nav class="site-nav" aria-label="页面导航">
+          <a href="#story">事故现场</a>
+          <a href="#gameplay">跑法</a>
+          <a href="#crew">三人组</a>
+          <a href="#proofs">印刷打样</a>
+        </nav>
+        <p class="dev-chip"><span class="led" aria-hidden="true"></span>开发中 · 游戏介绍</p>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top" aria-labelledby="hero-title">
+        <div class="hero-bg" aria-hidden="true">
+          <span class="hero-word">B2</span>
+          <span class="hero-splat"></span>
+        </div>
+        <div class="wrap hero-grid">
+          <div class="hero-copy">
+            <div class="kicker-row reveal">
+              <span class="lab-tag"><span class="led" aria-hidden="true"></span>BUOYANCY LAB · B2 STAGING</span>
+              <span class="tag-chip">竖屏无限跑酷</span>
+            </div>
+            <h1 class="logo reveal" id="hero-title">
+              <span class="logo-cn" data-text="氮氮快跑">氮氮快跑</span>
+              <span class="logo-en">DANDAN <b>RUN</b></span>
+            </h1>
+            <p class="hero-lead reveal">
+              三个欠揍的家伙在玻璃栈道上乱扔喷漆罐。<br />
+              你不需要打赢他们，只需要<strong>跑得比他们快</strong>。
+            </p>
+            <p class="hero-sub reveal">
+              三条车道，二段跳，贴地翻滚。一条没有尽头的无限走廊，和一份越跑越长的成绩单。
+            </p>
+            <div class="hero-actions reveal">
+              <a class="btn btn-coral spring" href="#gameplay">
+                看看怎么跑
+                <svg class="icon" aria-hidden="true"><use href="#i-down"></use></svg>
+              </a>
+              <a class="btn btn-paper spring" href="#crew">认识三人组</a>
+            </div>
+            <div class="hero-meta reveal">
+              <span><b>03</b> 可跑角色</span>
+              <span><b>∞</b> 无限走廊</span>
+              <span><b>v0.6.0</b> WEB 开发版</span>
+            </div>
+          </div>
+
+          <div class="hero-art reveal" aria-label="游戏大厅实机画面与角色档案拼贴">
+            <div class="sun" aria-hidden="true"></div>
+
+            <div class="paper-tag" aria-hidden="true">
+              <span class="tag-cap">B2 STAGING</span>
+              <b>玻璃栈道</b>
+              <span class="tag-line">PARCEL SORTING · CREW 03</span>
+              <span class="barcode"></span>
+            </div>
+
+            <figure class="phone phone-front">
+              <img
+                src="/assets/shots/lobby.webp"
+                width="860"
+                height="1864"
+                alt="游戏大厅实机画面：氮氮快跑标题、三名角色站在浮力实验室 B2 装货区，底部是换个人跑与拔腿就跑按钮。"
+                fetchpriority="high"
+              />
+              <figcaption class="phone-tag">实机画面 · 大厅</figcaption>
+            </figure>
+
+            <svg class="spray" viewBox="0 0 140 300" role="img" aria-label="喷漆罐插画">
+              <g stroke="#121a22" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M34 196h72v66a14 14 0 0 1-14 14H48a14 14 0 0 1-14-14Z" fill="#ff5b6e" />
+                <rect x="34" y="86" width="72" height="116" fill="#ff5b6e" />
+                <rect x="34" y="86" width="72" height="26" rx="8" fill="#ffd34e" />
+                <rect x="44" y="58" width="52" height="30" rx="6" fill="#121a22" />
+                <rect x="56" y="38" width="28" height="22" rx="5" fill="#121a22" />
+                <rect x="64" y="22" width="12" height="18" rx="4" fill="#ffd34e" />
+                <circle cx="70" cy="18" r="7" fill="#121a22" />
+                <rect x="48" y="126" width="44" height="62" rx="4" fill="#fff3d6" />
+                <path d="M54 138h32M54 150h32M54 162h20" stroke-width="4" />
+                <text x="70" y="182" text-anchor="middle" font-family="'Luckiest Guy', sans-serif" font-size="20" fill="#121a22" stroke="none">B2</text>
+                <path d="M47 206h46" stroke-width="4" />
+                <circle cx="56" cy="226" r="3" fill="#121a22" stroke="none" />
+                <circle cx="70" cy="226" r="3" fill="#121a22" stroke="none" />
+                <circle cx="84" cy="226" r="3" fill="#121a22" stroke="none" />
+              </g>
+              <g fill="#ffd34e" aria-hidden="true">
+                <circle cx="108" cy="44" r="4" />
+                <circle cx="122" cy="62" r="3" />
+                <circle cx="116" cy="24" r="2.5" />
+                <circle cx="130" cy="40" r="2" />
+              </g>
+            </svg>
+
+            <div class="sticker-round" aria-hidden="true">
+              <span>被砸到<br />算你的</span>
+            </div>
+
+            <div class="on-deck" aria-label="三人组：氮氮、鲁鲁、特特">
+              <span class="on-deck-cap">ON DECK</span>
+              <img src="/assets/crew/nannan.webp" width="560" height="560" alt="" />
+              <img src="/assets/crew/lulu.webp" width="560" height="560" alt="" />
+              <img src="/assets/crew/tete.webp" width="560" height="560" alt="" />
+              <span class="on-deck-names">氮氮 · 鲁鲁 · 特特</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track">
+          <span>
+            拔腿就跑 <i>✦</i> ESCAPE NOW <i>✦</i> 别回头 <i>✦</i> KEEP RUNNING <i>✦</i> 被砸到算你的 <i>✦</i> B2
+            STAGING <i>✦</i>
+          </span>
+          <span>
+            拔腿就跑 <i>✦</i> ESCAPE NOW <i>✦</i> 别回头 <i>✦</i> KEEP RUNNING <i>✦</i> 被砸到算你的 <i>✦</i> B2
+            STAGING <i>✦</i>
+          </span>
+        </div>
+      </div>
+
+      <section class="section story" id="story" aria-labelledby="story-title">
+        <div class="wrap">
+          <header class="sec-head reveal">
+            <p class="kicker"><span>01</span> INCIDENT REPORT</p>
+            <h2 id="story-title">事情是这样的。</h2>
+            <p class="sec-lead">
+              B2 玻璃栈道平时只负责运货。直到三个人发现，喷漆罐扔起来手感不错。
+            </p>
+          </header>
+
+          <div class="story-grid">
+            <article class="report reveal">
+              <div class="report-top">
+                <span>INCIDENT NO. 03-B2</span>
+                <span>玻璃栈道 · 装货区</span>
+              </div>
+              <h3>三个欠揍的家伙，<br />一条没有尽头的走廊。</h3>
+              <p>
+                浮力实验室 B2 的玻璃栈道，本来只是运货通道。现在它是三个人的投掷练习场，而你是移动靶。
+                好消息是前面有条无限走廊；坏消息是，他们也在跑。
+              </p>
+              <blockquote>
+                “看什么看？我又没砸坏。”
+                <cite>—— 氮氮，事故责任人之一</cite>
+              </blockquote>
+              <div class="report-foot">
+                <span>报告人：跑得最慢的那个</span>
+                <span>状态：还在跑</span>
+              </div>
+              <span class="report-stamp" aria-hidden="true">已立案</span>
+            </article>
+
+            <div class="steps">
+              <article class="step reveal">
+                <b>01</b>
+                <div>
+                  <h3>他们先动手</h3>
+                  <p>氮氮、鲁鲁、特特，三个人的准头加起来约等于零，但热情很高。</p>
+                </div>
+              </article>
+              <article class="step reveal">
+                <b>02</b>
+                <div>
+                  <h3>你只能开跑</h3>
+                  <p>换道、起跳、翻滚。货箱、货架和横梁不会因为你赶时间就让路。</p>
+                </div>
+              </article>
+              <article class="step reveal">
+                <b>03</b>
+                <div>
+                  <h3>记录留在清单上</h3>
+                  <p>距离、金币、历史最佳，结算时一项不少。跑得越远，数字越好看。</p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section gameplay" id="gameplay" aria-labelledby="gameplay-title">
+        <div class="wrap">
+          <div class="play-grid">
+            <div class="play-copy">
+              <header class="sec-head reveal">
+                <p class="kicker"><span>02</span> HOW TO RUN</p>
+                <h2 id="gameplay-title">跑法很简单，<br />活着很难。</h2>
+                <p class="sec-lead">三条车道，四个动作。听起来不难，直到叠箱开始塌、横梁越来越低。</p>
+              </header>
+
+              <div class="moves">
+                <article class="move reveal">
+                  <span class="move-icon icon-lane"><svg class="icon" aria-hidden="true"><use href="#i-lane"></use></svg></span>
+                  <div>
+                    <h3>左右换道 <small>LANE CHANGE</small></h3>
+                    <p>左滑或右滑，在三条车道里找一条还能过的路。</p>
+                  </div>
+                </article>
+                <article class="move reveal">
+                  <span class="move-icon icon-jump"><svg class="icon" aria-hidden="true"><use href="#i-jump"></use></svg></span>
+                  <div>
+                    <h3>二段跳 <small>DOUBLE JUMP</small></h3>
+                    <p>上滑起跳，空中再来一次，越过叠箱和货架。</p>
+                  </div>
+                </article>
+                <article class="move reveal">
+                  <span class="move-icon icon-roll"><svg class="icon" aria-hidden="true"><use href="#i-roll"></use></svg></span>
+                  <div>
+                    <h3>贴地翻滚 <small>ROLL</small></h3>
+                    <p>下滑蜷身，从横梁和矮障碍下面钻过去。</p>
+                  </div>
+                </article>
+                <article class="move reveal">
+                  <span class="move-icon icon-coin"><svg class="icon" aria-hidden="true"><use href="#i-coin"></use></svg></span>
+                  <div>
+                    <h3>边跑边捡 <small>COIN RUN</small></h3>
+                    <p>金币每枚 +10 分，距离每米 +1 分。跑得越远，速度越快。</p>
+                  </div>
+                </article>
+              </div>
+
+              <div class="speed-card reveal">
+                <div class="speed-head">
+                  <span>SPEED</span>
+                  <b>13 <i>→</i> 22 <small>m/s</small></b>
+                </div>
+                <div class="speed-track" aria-hidden="true"><i></i></div>
+                <p>每 15 秒再快 0.5 m/s。从热身到失控，只需要一条走廊。</p>
+              </div>
+            </div>
+
+            <div class="play-art reveal">
+              <figure class="phone phone-run">
+                <img
+                  src="/assets/shots/run.webp"
+                  width="860"
+                  height="1864"
+                  alt="跑局实机画面：蓝色角色氮氮在玻璃走廊中奔跑，前方有金币和货箱，顶部显示距离 200 米、分数 240。"
+                  loading="lazy"
+                />
+                <figcaption class="phone-tag">实机跑局 · 200 m</figcaption>
+              </figure>
+              <div class="sticker-tape" aria-hidden="true">三车道 · 别踩空</div>
+              <div class="swipe-card" aria-hidden="true">
+                <span>← →</span>
+                <b>换道</b>
+                <span>↑ 跳 / ↓ 滚</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section crew" id="crew" aria-labelledby="crew-title">
+        <div class="wrap">
+          <header class="sec-head crew-head reveal">
+            <div>
+              <p class="kicker"><span>03</span> ROSTER · 03</p>
+              <h2 id="crew-title">三人组，<br />没一个省油的灯。</h2>
+            </div>
+            <p class="sec-lead">换谁跑都一样欠揍，只是姿势和档案数值不太一样。</p>
+          </header>
+
+          <div class="crew-grid">
+            <article class="crew-card card-blue reveal">
+              <div class="crew-band">
+                <span class="crew-file">CREW FILE · 01</span>
+                <img src="/assets/crew/nannan.webp" width="560" height="560" alt="氮氮的档案头像：蓝色连帽衫与半调网点。" loading="lazy" />
+              </div>
+              <div class="crew-body">
+                <div class="crew-name"><h3>氮氮</h3><span>DANDAN</span></div>
+                <p class="crew-role">默认选手 · 嘴硬腿快</p>
+                <p class="crew-line">嘴最硬，腿最快，闯祸以后跑得比谁都快。</p>
+                <blockquote>“看什么看？我又没砸坏。”</blockquote>
+                <div class="stat">
+                  <span>JUMP 跳跃</span><div class="stat-bar"><i style="--v: 82%"></i></div><b>82</b>
+                </div>
+                <div class="stat">
+                  <span>ROLL 翻滚</span><div class="stat-bar"><i style="--v: 68%"></i></div><b>68</b>
+                </div>
+                <p class="crew-foot">ON DECK · 默认选手</p>
+              </div>
+            </article>
+
+            <article class="crew-card card-red reveal">
+              <div class="crew-band">
+                <span class="crew-file">CREW FILE · 02</span>
+                <img src="/assets/crew/lulu.webp" width="560" height="560" alt="鲁鲁的档案头像：红色连帽衫、墨镜和络腮胡。" loading="lazy" />
+              </div>
+              <div class="crew-body">
+                <div class="crew-name"><h3>鲁鲁</h3><span>LULU</span></div>
+                <p class="crew-role">投掷担当 · 准头成谜</p>
+                <p class="crew-line">嗓门最大，准头最差，砸完还笑你躲得慢。</p>
+                <blockquote>“让一让，这次我认真扔。”</blockquote>
+                <div class="stat">
+                  <span>JUMP 跳跃</span><div class="stat-bar"><i style="--v: 64%"></i></div><b>64</b>
+                </div>
+                <div class="stat">
+                  <span>ROLL 翻滚</span><div class="stat-bar"><i style="--v: 90%"></i></div><b>90</b>
+                </div>
+                <p class="crew-foot">ON DECK · 最高翻滚</p>
+              </div>
+            </article>
+
+            <article class="crew-card card-green reveal">
+              <div class="crew-band">
+                <span class="crew-file">CREW FILE · 03</span>
+                <img src="/assets/crew/tete.webp" width="560" height="560" alt="特特的档案头像：绿色连帽衫与无辜表情。" loading="lazy" />
+              </div>
+              <div class="crew-body">
+                <div class="crew-name"><h3>特特</h3><span>TETE</span></div>
+                <p class="crew-role">甩锅专员 · 一脸无辜</p>
+                <p class="crew-line">一脸无辜，专门负责把锅甩给跑得最慢的人。</p>
+                <blockquote>“不是我，我刚才在系鞋带。”</blockquote>
+                <div class="stat">
+                  <span>JUMP 跳跃</span><div class="stat-bar"><i style="--v: 74%"></i></div><b>74</b>
+                </div>
+                <div class="stat">
+                  <span>ROLL 翻滚</span><div class="stat-bar"><i style="--v: 82%"></i></div><b>82</b>
+                </div>
+                <p class="crew-foot">ON DECK · 甩锅最快</p>
+              </div>
+            </article>
+          </div>
+          <p class="footnote reveal">档案数值来自选角页；三人在跑局里共用同一套跑动手感。</p>
+        </div>
+      </section>
+
+      <section class="section proofs" id="proofs" aria-labelledby="proofs-title">
+        <div class="wrap">
+          <header class="sec-head reveal">
+            <p class="kicker"><span>04</span> PRINT RUN</p>
+            <h2 id="proofs-title">半调、墨线、套印，<br />都是印出来的。</h2>
+            <p class="sec-lead">
+              画面不是套一层复古滤镜。半调网点、限定色板、墨线轮廓、套印偏移和纸纹，会一层层压在 3D 场景上。
+            </p>
+          </header>
+
+          <div class="poster-row">
+            <button
+              class="poster poster-a spring reveal"
+              type="button"
+              data-shot="/assets/shots/select-nannan.webp"
+              data-alt="氮氮的角色选择实机画面：蓝色连帽角色与彩色涂鸦背景，两侧是跳跃和翻滚数值。"
+              data-caption="CREW FILE 01 · 氮氮 DANDAN · 选角实机画面"
+            >
+              <span class="poster-tape" aria-hidden="true">PRINT PROOF</span>
+              <img src="/assets/shots/select-nannan.webp" width="860" height="1864" alt="氮氮的角色选择实机画面。" loading="lazy" />
+              <span class="poster-meta"><b>01 / 03</b> DANDAN · 氮氮</span>
+            </button>
+            <button
+              class="poster poster-b spring reveal"
+              type="button"
+              data-shot="/assets/shots/select-lulu.webp"
+              data-alt="鲁鲁的角色选择实机画面：红色连帽角色、墨镜和胡须，背景是半调涂鸦。"
+              data-caption="CREW FILE 02 · 鲁鲁 LULU · 选角实机画面"
+            >
+              <span class="poster-tape" aria-hidden="true">PRINT PROOF</span>
+              <img src="/assets/shots/select-lulu.webp" width="860" height="1864" alt="鲁鲁的角色选择实机画面。" loading="lazy" />
+              <span class="poster-meta"><b>02 / 03</b> LULU · 鲁鲁</span>
+            </button>
+            <button
+              class="poster poster-c spring reveal"
+              type="button"
+              data-shot="/assets/shots/select-tete.webp"
+              data-alt="特特的角色选择实机画面：绿色连帽角色与涂鸦背景，顶部是角色档案卡。"
+              data-caption="CREW FILE 03 · 特特 TETE · 选角实机画面"
+            >
+              <span class="poster-tape" aria-hidden="true">PRINT PROOF</span>
+              <img src="/assets/shots/select-tete.webp" width="860" height="1864" alt="特特的角色选择实机画面。" loading="lazy" />
+              <span class="poster-meta"><b>03 / 03</b> TETE · 特特</span>
+            </button>
+          </div>
+
+          <div class="print-sheet reveal">
+            <div class="print-notes">
+              <div><b>HALFTONE</b><span>半调网点</span></div>
+              <div><b>INK LINE</b><span>墨线轮廓</span></div>
+              <div><b>OFFSET</b><span>套印偏移</span></div>
+              <div><b>GRAIN</b><span>纸面颗粒</span></div>
+            </div>
+            <div class="palette" aria-label="游戏限定色板">
+              <span class="swatch sw-ink"><i></i><b>INK</b><small>#121A22</small></span>
+              <span class="swatch sw-paper"><i></i><b>PAPER</b><small>#FFF3D6</small></span>
+              <span class="swatch sw-coral"><i></i><b>CORAL</b><small>#FF5B6E</small></span>
+              <span class="swatch sw-yellow"><i></i><b>YELLOW</b><small>#FFD34E</small></span>
+              <span class="swatch sw-blue"><i></i><b>BLUE</b><small>#37A7FF</small></span>
+              <span class="swatch sw-mint"><i></i><b>MINT</b><small>#93FFD0</small></span>
+            </div>
+            <p class="print-foot">点击任意一张打样，可以看完整选角画面。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section final" id="final" aria-labelledby="final-title">
+        <div class="wrap final-grid">
+          <div class="final-copy">
+            <p class="kicker kicker-light reveal"><span>RUN ENDED</span> 本次记录</p>
+            <h2 id="final-title" class="reveal">这一页也跑到这里。</h2>
+            <p class="sec-lead reveal">
+              这是游戏介绍页，不是试玩版。等他们把喷漆罐放下，正式的 Web 版会从 B2 玻璃栈道开跑。
+            </p>
+            <dl class="status-list reveal">
+              <div><dt>版本</dt><dd>v0.6.0 · Web</dd></div>
+              <div><dt>引擎</dt><dd>Three.js r186</dd></div>
+              <div><dt>画面</dt><dd>竖屏 · 430 × 932</dd></div>
+              <div><dt>状态</dt><dd><span class="led" aria-hidden="true"></span>开发中，暂无可玩版本</dd></div>
+            </dl>
+            <div class="hero-actions reveal">
+              <a class="btn btn-paper spring" href="#top">
+                回到起点
+                <svg class="icon" aria-hidden="true"><use href="#i-up"></use></svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="final-art reveal">
+            <figure class="phone phone-over">
+              <img
+                src="/assets/shots/gameover.webp"
+                width="860"
+                height="1864"
+                alt="结算实机画面：本次跑到 196 米，得分 196，金币 0，最佳 196。"
+                loading="lazy"
+              />
+              <figcaption class="phone-tag">实机结算 · 196 分</figcaption>
+            </figure>
+            <div class="stamp" aria-hidden="true">B2<span>已立案</span></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-foot">
+      <div class="wrap">
+        <div class="foot-top">
+          <div class="foot-brand">
+            <span class="foot-cn">氮氮快跑</span>
+            <span class="foot-en">DANDAN RUN</span>
+          </div>
+          <nav class="foot-nav" aria-label="页脚导航">
+            <a href="#story">事故现场</a>
+            <a href="#gameplay">跑法</a>
+            <a href="#crew">三人组</a>
+            <a href="#proofs">印刷打样</a>
+            <a href="#top">回到顶部 ↑</a>
+          </nav>
+        </div>
+        <p class="foot-word" aria-hidden="true">ESCAPE NOW</p>
+        <div class="foot-bottom">
+          <p>本页为游戏介绍，不包含可玩版本。角色、界面与实机画面来自当前 Web 开发版。</p>
+          <p>© 2026 氮氮快跑 DANDAN RUN · <span>BUOYANCY LAB · B2 STAGING</span></p>
+        </div>
+      </div>
+    </footer>
+
+    <dialog class="shot-dialog" id="shot-dialog" aria-labelledby="shot-dialog-title">
+      <form method="dialog" class="dialog-bar">
+        <p id="shot-dialog-title">实机画面</p>
+        <button class="dialog-close spring" value="close" aria-label="关闭大图">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+        </button>
+      </form>
+      <div class="dialog-body">
+        <img id="shot-dialog-img" src="/assets/shots/select-nannan.webp" alt="" width="860" height="1864" />
+      </div>
+      <p class="dialog-caption" id="shot-dialog-caption"></p>
+    </dialog>
+
+    <script type="module" src="/site.js"></script>
+  </body>
+</html>

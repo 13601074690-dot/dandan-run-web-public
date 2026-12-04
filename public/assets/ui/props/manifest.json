@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "cols": 6,
+  "rows": 4,
+  "frames": 24,
+  "startAngle": -0.62,
+  "props": {
+    "tete-hive": {
+      "icon": "assets/ui/props/tete-hive.png",
+      "spin": "assets/ui/props/tete-hive-spin.webp",
+      "frameSize": 192,
+      "spinLg": "assets/ui/props/tete-hive-spin-lg.webp",
+      "frameSizeLg": 448
+    },
+    "tete-spider": {
+      "icon": "assets/ui/props/tete-spider.png",
+      "spin": "assets/ui/props/tete-spider-spin.webp",
+      "frameSize": 192,
+      "spinLg": "assets/ui/props/tete-spider-spin-lg.webp",
+      "frameSizeLg": 448
+    },
+    "nannan-launcher": {
+      "icon": "assets/ui/props/nannan-launcher.png",
+      "spin": "assets/ui/props/nannan-launcher-spin.webp",
+      "frameSize": 192,
+      "spinLg": "assets/ui/props/nannan-launcher-spin-lg.webp",
+      "frameSizeLg": 448
+    },
+    "nannan-dewar": {
+      "icon": "assets/ui/props/nannan-dewar.png",
+      "spin": "assets/ui/props/nannan-dewar-spin.webp",
+      "frameSize": 192,
+      "spinLg": "assets/ui/props/nannan-dewar-spin-lg.webp",
+      "frameSizeLg": 448
+    },
+    "lulu-launcher": {
+      "icon": "assets/ui/props/lulu-launcher.png",
+      "spin": "assets/ui/props/lulu-launcher-spin.webp",
+      "frameSize": 192,
+      "spinLg": "assets/ui/props/lulu-launcher-spin-lg.webp",
+      "frameSizeLg": 448
+    },
+    "lulu-incendiary": {
+      "icon": "assets/ui/props/lulu-incendiary.png",
+      "spin": "assets/ui/props/lulu-incendiary-spin.webp",
+      "frameSize": 192,
+      "spinLg": "assets/ui/props/lulu-incendiary-spin-lg.webp",
+      "frameSizeLg": 448
+    },
+    "tete-hive-closed": {
+      "icon": "assets/ui/props/tete-hive-closed.png",
+      "spin": "assets/ui/props/tete-hive-closed-spin.webp",
+      "frameSize": 192
+    },
+    "reward-stim": {
+      "icon": "assets/ui/props/reward-stim.png",
+      "spin": "assets/ui/props/reward-stim-spin.webp",
+      "frameSize": 192
+    },
+    "reward-rose": {
+      "icon": "assets/ui/props/reward-rose.png",
+      "spin": "assets/ui/props/reward-rose-spin.webp",
+      "frameSize": 192
+    },
+    "reward-toy": {
+      "icon": "assets/ui/props/reward-toy.png",
+      "spin": "assets/ui/props/reward-toy-spin.webp",
+      "frameSize": 192
+    },
+    "reward-drone": {
+      "icon": "assets/ui/props/reward-drone.png",
+      "spin": "assets/ui/props/reward-drone-spin.webp",
+      "frameSize": 192
+    },
+    "jifeng-spike": {
+      "icon": "assets/ui/props/jifeng-spike.png",
+      "spin": "assets/ui/props/jifeng-spike-spin.webp",
+      "frameSize": 192
+    }
+  }
+}

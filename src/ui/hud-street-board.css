@@ -1,0 +1,358 @@
+@import '@fontsource/bangers/latin-400.css';
+
+/* ==========================================================================
+   UI-01 · 30% 紧凑等比双独立 3D 背板 × 无模糊锐利矢量 × 零累加动效
+   --------------------------------------------------------------------------
+   - 以各字板左下角（left + bottom）为缩小比例锚点，整体线性缩小 30%，并通过锁定与
+     SVG viewBox 完全一致的 aspect-ratio 及 preserveAspectRatio="xMinYMax meet"
+     保证零横/纵向拉伸变形。
+   - 移除 3D 透视子树上的 will-change: transform 与 CSS filter 离屏栅格化，确保
+     所有矢量边缘、角标、网点与挤出厚度墙均按屏幕原分辨率锐利渲染、绝不发糊。
+   ========================================================================== */
+
+#ui #hud[data-hud01="a"] {
+  --metric-ink: #111018;
+  --metric-paper: #fff9e8;
+  --metric-y: 36px;
+  --metric-inset: 20px;
+  --metric-gap: 9px;
+  --metric-height-score: clamp(64px, 16.4vw, 76px);
+  --metric-height-distance: clamp(48px, 12.8vw, 58px);
+  --metric-font-score: clamp(50px, 15.8vw, 76px);
+  --metric-font-distance: clamp(33px, 10.4vw, 46px);
+  --metric-perspective: 365px;
+  --hsb-hot: #ffe63b;
+}
+
+#ui[data-runner="lulu"] #hud[data-hud01="a"] {
+  --metric-paper: #fff5e6;
+  --hsb-hot: #ffd34e;
+}
+
+#ui[data-runner="tete"] #hud[data-hud01="a"] {
+  --metric-paper: #f7ffe3;
+  --hsb-hot: #b4e61e;
+}
+
+/* ---------- 1. 隐藏旧冲突小丝带，并交由 GSAP 独占 3D 冲屏动效 ---------- */
+#ui #hud[data-hud01="a"] .hud-stack .hud-plate-body {
+  display: none !important;
+}
+
+#ui #hud[data-hud01="a"].in .hud-stack .hud-plate,
+#ui #hud[data-hud01="a"].in .hud-stack .hud-plate.metric-impact {
+  animation: none;
+}
+
+/* ---------- 2. 左下角锚定 · 等比缩小 30% 的双独立 3D 矢量背板 ---------- */
+#ui #hud[data-hud01="a"] .hud-plate-board {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  transform-origin: left bottom;
+}
+
+#ui #hud[data-hud01="a"] .hud-plate-board--score {
+  left: -4px;
+  bottom: 2px;
+  top: auto;
+  right: auto;
+  width: calc(var(--metric-width) * 0.59);
+  height: auto;
+  aspect-ratio: 220 / 80;
+}
+
+#ui #hud[data-hud01="a"] .hud-plate-board--distance {
+  left: -4px;
+  bottom: 0;
+  top: auto;
+  right: auto;
+  width: calc(var(--metric-width) * 0.545);
+  height: auto;
+  aspect-ratio: 210 / 74;
+}
+
+#ui #hud[data-hud01="a"] .hsb-svg {
+  display: none;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  shape-rendering: geometricPrecision;
+  text-rendering: geometricPrecision;
+}
+
+/* 角色显隐精确分流（默认 / 氮氮） */
+#ui:not([data-runner]) #hud[data-hud01="a"] .hsb-svg--nannan,
+#ui[data-runner="nannan"] #hud[data-hud01="a"] .hsb-svg--nannan,
+#ui[data-runner="lulu"] #hud[data-hud01="a"] .hsb-svg--lulu,
+#ui[data-runner="tete"] #hud[data-hud01="a"] .hsb-svg--tete {
+  display: block;
+}
+
+/* 静态 1 : 2.8 纵深叠层偏置挂在外层 .hsb-slice-*，比例随 30% 缩小同步紧凑化 */
+#ui #hud[data-hud01="a"] .hud-plate-board--score .hsb-slice-1 { transform: translate(1.1px, 3.1px); }
+#ui #hud[data-hud01="a"] .hud-plate-board--score .hsb-slice-2 { transform: translate(2.2px, 6.2px); }
+#ui #hud[data-hud01="a"] .hud-plate-board--score .hsb-slice-3 { transform: translate(3.3px, 9.2px); }
+
+#ui #hud[data-hud01="a"] .hud-plate-board--distance .hsb-slice-1 { transform: translate(1.0px, 2.8px); }
+#ui #hud[data-hud01="a"] .hud-plate-board--distance .hsb-slice-2 { transform: translate(2.0px, 5.6px); }
+#ui #hud[data-hud01="a"] .hud-plate-board--distance .hsb-slice-3 { transform: translate(3.0px, 8.4px); }
+
+#ui #hud[data-hud01="a"] .hsb-stencil-text {
+  font-family: 'Bangers', Impact, sans-serif;
+  font-style: normal;
+}
+
+#ui #hud[data-hud01="a"] .hsb-rail-glow {
+  animation: hsb-rail-sweep 4.8s cubic-bezier(.35, 0, .25, 1) infinite;
+}
+
+/* ---------- 3. 数字与背板连接：静态基准厚度 + 严格限幅叠加 + 无 filter 锐利挤出 ---------- */
+#ui #hud[data-hud01="a"] .hud-stack .hud-score-plate {
+  --metric-depth: 13px;
+  --metric-depth-x: 4.6px;
+  --metric-depth-add: 0px;
+  --metric-depth-add-x: 0px;
+  --metric-tilt: -9deg;
+  --metric-yaw: -23deg;
+  --metric-pitch: -10deg;
+}
+
+#ui #hud[data-hud01="a"] .hud-stack .hud-distance-plate {
+  --metric-offset: 13px;
+  --metric-depth: 10px;
+  --metric-depth-x: 3.6px;
+  --metric-depth-add: 0px;
+  --metric-depth-add-x: 0px;
+  --metric-tilt: -5deg;
+  --metric-yaw: -17deg;
+  --metric-pitch: 7deg;
+}
+
+#ui #hud[data-hud01="a"] .hud-stack :is(.hud-score-value, .hud-distance-value) {
+  z-index: 3;
+  margin-bottom: calc(var(--metric-depth) + 2px);
+  transform-origin: 18% 72%;
+}
+
+/* 12 阶实体斜向挤出墙（移除 filter: drop-shadow 离屏糊边，纯锐利字形与硬边阴影叠加） */
+#ui #hud[data-hud01="a"] .hud-stack :is(.hud-score-value, .hud-distance-value)::before {
+  --eff-depth: calc(var(--metric-depth) + var(--metric-depth-add, 0px));
+  --eff-depth-x: calc(var(--metric-depth-x) + var(--metric-depth-add-x, 0px));
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  color: var(--metric-side);
+  background: none;
+  opacity: 1;
+  -webkit-text-stroke: clamp(2.5px, .105em, 6.5px) var(--metric-side);
+  text-shadow:
+    calc(var(--eff-depth-x) * -.92) calc(var(--eff-depth) * -.92) var(--metric-fg),
+    calc(var(--eff-depth-x) * -.84) calc(var(--eff-depth) * -.84) var(--metric-fg),
+    calc(var(--eff-depth-x) * -.76) calc(var(--eff-depth) * -.76) var(--metric-fg),
+    calc(var(--eff-depth-x) * -.68) calc(var(--eff-depth) * -.68) var(--metric-fg),
+    calc(var(--eff-depth-x) * -.60) calc(var(--eff-depth) * -.60) var(--metric-fg),
+    calc(var(--eff-depth-x) * -.52) calc(var(--eff-depth) * -.52) var(--metric-fg),
+    calc(var(--eff-depth-x) * -.44) calc(var(--eff-depth) * -.44) var(--metric-side),
+    calc(var(--eff-depth-x) * -.36) calc(var(--eff-depth) * -.36) var(--metric-side),
+    calc(var(--eff-depth-x) * -.28) calc(var(--eff-depth) * -.28) var(--metric-side),
+    calc(var(--eff-depth-x) * -.20) calc(var(--eff-depth) * -.20) var(--metric-side),
+    calc(var(--eff-depth-x) * -.12) calc(var(--eff-depth) * -.12) var(--metric-side),
+    calc(var(--eff-depth-x) * -.05) calc(var(--eff-depth) * -.05) var(--metric-side),
+    1.5px 2px 0 var(--metric-ink),
+    -1.5px 1px 0 var(--metric-ink);
+  transform: translate(var(--eff-depth-x), var(--eff-depth));
+  filter: none;
+}
+
+/* 贴合板面的墨黑连接底影：彻底复位 street-hud 的 background-clip */
+#ui #hud[data-hud01="a"] .hud-stack :is(.hud-score-value, .hud-distance-value)::after {
+  --eff-depth: calc(var(--metric-depth) + var(--metric-depth-add, 0px));
+  --eff-depth-x: calc(var(--metric-depth-x) + var(--metric-depth-add-x, 0px));
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: var(--metric-ink);
+  -webkit-text-fill-color: var(--metric-ink);
+  -webkit-text-stroke: clamp(3px, .13em, 7.5px) var(--metric-ink);
+  text-shadow: none;
+  filter: none;
+  opacity: .84;
+  transform: translate(calc(var(--eff-depth-x) + 2px), calc(var(--eff-depth) + 3px));
+}
+
+#ui #hud[data-hud01="a"] .hud-stack .hud-tag {
+  z-index: 4;
+  box-shadow: 2px 3px 0 var(--metric-ink), inset 3px 0 var(--hsb-hot);
+}
+
+/* ---------- 4. 大加分绿色 "+得分" 悬浮融合提示 ---------- */
+#ui #hud[data-hud01="a"] .hud-score-gain-layer {
+  grid-area: 1 / 1;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  z-index: 6;
+  pointer-events: none;
+  overflow: visible;
+}
+
+#ui #hud[data-hud01="a"] .hud-score-gain {
+  position: absolute;
+  top: 44%;
+  left: 0;
+  margin-top: -0.58em;
+  white-space: nowrap;
+  font-family: var(--font-display, 'Titan One', Impact, sans-serif);
+  font-size: clamp(22px, 6.2vw, 34px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -.02em;
+  color: #4dff7a;
+  -webkit-text-fill-color: #4dff7a;
+  -webkit-text-stroke: clamp(2.4px, .12em, 4.4px) #111018;
+  paint-order: stroke fill;
+  text-shadow:
+    1.5px 4px 0 #0c5927,
+    2.5px 6px 0 #111018;
+  transform-origin: left center;
+}
+#ui #hud[data-hud01="a"] .hud-score-gain.is-compact {
+  font-size: clamp(16px, 4.1vw, 23px);
+  -webkit-text-stroke: clamp(2px, .11em, 3.2px) #111018;
+  text-shadow:
+    1px 2.5px 0 #0c5927,
+    2px 4px 0 #111018;
+}
+
+/* ---------- 5. 碎片由 GSAP 接管，顺右前上方数字消失纵深射出 ---------- */
+#ui #hud[data-hud01="a"].in .hud-stack .hud-plate .hud-metric-burst i,
+#ui #hud[data-hud01="a"].in .hud-stack .hud-distance-plate:not(.metric-impact) .hud-metric-burst i,
+#ui #hud[data-hud01="a"].in .hud-stack .hud-plate.metric-impact .hud-metric-burst i {
+  animation: none;
+}
+
+#ui[data-runner="nannan"] #hud[data-hud01="a"] .hud-metric-burst i {
+  --piece-shape: polygon(50% 0%, 100% 38%, 68% 100%, 0% 62%);
+}
+#ui[data-runner="nannan"] #hud[data-hud01="a"] .hud-metric-burst i:nth-child(even) {
+  --piece-ink: #ffe63b;
+}
+
+#ui[data-runner="lulu"] #hud[data-hud01="a"] .hud-metric-burst i {
+  --piece-shape: polygon(50% 0%, 66% 32%, 100% 24%, 74% 58%, 88% 100%, 48% 76%, 8% 92%, 24% 52%, 0% 26%, 36% 30%);
+}
+#ui[data-runner="lulu"] #hud[data-hud01="a"] .hud-metric-burst i:nth-child(odd) {
+  --piece-ink: #ffd34e;
+}
+
+#ui[data-runner="tete"] #hud[data-hud01="a"] .hud-metric-burst i {
+  --piece-shape: polygon(30% 0%, 75% 8%, 100% 48%, 82% 94%, 38% 100%, 6% 74%, 0% 30%);
+}
+#ui[data-runner="tete"] #hud[data-hud01="a"] .hud-metric-burst i:nth-child(odd) {
+  --piece-ink: #ffbf1f;
+}
+
+/* ---------- 6. 响应式适配（桌面端 & 超窄竖屏） ---------- */
+@media (min-width: 700px) and (min-aspect-ratio: 1/1) {
+  #ui #hud[data-hud01="a"] {
+    --metric-y: 58px;
+    --metric-inset: 30px;
+    --metric-gap: 12px;
+    --metric-height-score: 91px;
+    --metric-height-distance: 66px;
+    --metric-font-score: clamp(54px, 6.4vw, 102px);
+    --metric-font-distance: clamp(39px, 4.35vw, 70px);
+    --metric-perspective: 495px;
+  }
+
+  #ui #hud[data-hud01="a"] .hud-stack .hud-score-plate {
+    --metric-depth: 15px;
+    --metric-depth-x: 5.4px;
+  }
+
+  #ui #hud[data-hud01="a"] .hud-stack .hud-distance-plate {
+    --metric-depth: 12px;
+    --metric-depth-x: 4.3px;
+  }
+
+  #ui #hud[data-hud01="a"] .hud-plate-board--score {
+    left: -6px;
+    bottom: 3px;
+    width: calc(var(--metric-width) * 0.55);
+  }
+
+  #ui #hud[data-hud01="a"] .hud-plate-board--distance {
+    left: -5px;
+    bottom: 2px;
+    width: calc(var(--metric-width) * 0.51);
+  }
+
+  #ui #hud[data-hud01="a"] .hud-score-gain {
+    font-size: clamp(28px, 3.2vw, 44px);
+  }
+}
+
+@media (max-width: 365px) {
+  #ui #hud[data-hud01="a"] {
+    --metric-y: 31px;
+    --metric-inset: 18px;
+    --metric-gap: 7px;
+    --metric-height-score: clamp(62px, 16.5vw, 72px);
+    --metric-height-distance: 46px;
+  }
+
+  #ui #hud[data-hud01="a"] .hud-plate-board--score {
+    left: -3px;
+    bottom: 1px;
+    width: calc(var(--metric-width) * 0.60);
+  }
+
+  #ui #hud[data-hud01="a"] .hud-plate-board--distance {
+    left: -3px;
+    bottom: 0;
+    width: calc(var(--metric-width) * 0.59);
+  }
+
+  /* 320px 超窄屏下角标向右微挪，避开 DISTANCE 标签尾字与追击弧线 */
+  #ui #hud[data-hud01="a"] .hsb-svg--nannan .hsb-stencil-badge,
+  #ui #hud[data-hud01="a"] .hsb-svg--lulu .hsb-stencil-badge {
+    transform: translate(232px, 52px);
+  }
+
+  #ui #hud[data-hud01="a"] .hsb-svg--tete .hsb-stencil-badge {
+    transform: translate(232px, 52px) rotate(-3deg);
+  }
+
+  #ui #hud[data-hud01="a"] .hud-score-gain {
+    font-size: clamp(18px, 5.8vw, 26px);
+  }
+}
+
+@keyframes hsb-rail-sweep {
+  0%, 66% { transform: translateX(-80px) skewX(-20deg); opacity: 0; }
+  74% { opacity: 1; }
+  100% { transform: translateX(280px) skewX(-20deg); opacity: 0; }
+}
+
+/* 暂停冻结 & 减弱动态降级 */
+#ui #hud[data-hud01="a"].is-paused .hud-plate-board * {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #ui #hud[data-hud01="a"] .hud-plate-board * {
+    animation: none !important;
+  }
+}
+
+html.reduce-motion #ui #hud[data-hud01="a"] .hud-plate-board * {
+  animation: none !important;
+}

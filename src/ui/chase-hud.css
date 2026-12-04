@@ -1,0 +1,261 @@
+/* ==========================================================================
+   顶部追击距离圆弧（2026-11-13）· 与跑局 HUD 同一套 INKWAVE 墨贴纸语法：
+   墨线 + 白刀模线 + 角色深色硬投影，点阵玻璃底，角色色强调，所有入场 Q 弹。
+   ========================================================================== */
+#ui .chase-hud {
+  --danger: 0;
+  --gap-ratio: 0;
+  --tick-dur: .72s;
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: auto;
+  bottom: calc(var(--safe-bottom, 0px) + 34px);
+  width: var(--chase-span, min(276px, calc(100vw - 44px)));
+  aspect-ratio: 360 / 92;
+  translate: -50% 0;
+  pointer-events: none;
+  transform-origin: 50% 65%;
+}
+#ui .chase-hud[hidden] { display: none; }
+@media (min-width: 700px) and (min-aspect-ratio: 1/1) {
+  #ui .chase-hud {
+    top: auto;
+    bottom: calc(var(--safe-bottom, 0px) + 38px);
+    width: var(--chase-span, min(350px, 34vw));
+  }
+}
+#ui .chase-hud.is-in { animation: ch-pop .62s cubic-bezier(.2, 1.6, .35, 1) both; }
+@keyframes ch-pop {
+  0% { transform: scale(.2, .1) rotate(-6deg); opacity: 0; }
+  55% { transform: scale(1.08, 1.12) rotate(1deg); opacity: 1; }
+  75% { transform: scale(.97, .95); }
+  100% { transform: none; }
+}
+/* 底板：压扁的墨块 + 点阵，衬在弧线后面增加可读性 */
+#ui .ch-plate {
+  position: absolute; left: 6%; right: 6%; top: 34%; bottom: -6%;
+  border-radius: 50% 50% 40% 40% / 70% 70% 30% 30%;
+  background: radial-gradient(ellipse at 50% 100%, rgb(21 18 28 / 55%), rgb(21 18 28 / 0) 70%);
+  opacity: .75;
+}
+#ui .ch-arc { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+#ui .ch-arc path { fill: none; stroke-linecap: round; }
+#ui .ch-shadow { stroke: var(--ra-deep, #0b2a7a); stroke-width: 22; transform: translateY(5px); }
+#ui .ch-ink { stroke: var(--ik, #15121c); stroke-width: 22; }
+#ui .ch-key { stroke: #ffffff; stroke-width: 15.5; }
+#ui .ch-track { stroke: var(--ik-panel, #1f1a2c); stroke-width: 10; }
+#ui .ch-heat {
+  stroke: url(#ch-heat); stroke-width: 10;
+  filter: drop-shadow(0 0 calc(var(--danger) * 6px) rgb(255 59 78 / 80%));
+  transition: stroke-dasharray .08s linear;
+}
+#ui .ch-ticks {
+  stroke: rgb(255 255 255 / 48%); stroke-width: 2.6; stroke-dasharray: 1.2 4.2;
+  animation: ch-flow var(--tick-dur, .72s) linear infinite;
+}
+@keyframes ch-flow { to { stroke-dashoffset: -5.4; } }
+#ui .ch-end { fill: var(--ik, #15121c); stroke: #fff; stroke-width: 3; }
+#ui .ch-end--r { fill: var(--ra, #2f6bff); }
+#ui .chase-hud.is-in .ch-ink,
+#ui .chase-hud.is-in .ch-key,
+#ui .chase-hud.is-in .ch-track,
+#ui .chase-hud.is-in .ch-shadow { stroke-dasharray: 100 100; animation: ch-draw .55s .08s cubic-bezier(.3, .9, .3, 1) both; }
+@keyframes ch-draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+#ui .chase-hud[data-danger="high"] .ch-arc { animation: ch-shake .18s steps(2) infinite; }
+@keyframes ch-shake { 50% { transform: translate(1px, -1px); } }
+
+/* ---------- 剪影 ---------- */
+#ui .ch-icon {
+  position: absolute; left: var(--x); top: var(--y);
+  width: 15%; aspect-ratio: 1;
+  translate: -50% -86%;
+  transform-origin: 50% 90%;
+  rotate: calc(var(--a) * .55);
+}
+#ui .ch-runner { width: 14%; z-index: 2; }
+#ui .ch-chaser { width: 13.5%; z-index: 1; }
+#ui .ch-leader { stroke: #ffdaa9; stroke-width: 2.4; stroke-dasharray: 3 3; opacity: 0; }
+#ui .ch-sprite {
+  position: absolute; inset: 0;
+  background: no-repeat 0 0 / 800% 100%;
+  filter: drop-shadow(1.6px 0 0 #fff) drop-shadow(-1.6px 0 0 #fff) drop-shadow(0 1.6px 0 #fff) drop-shadow(0 -1.6px 0 #fff) drop-shadow(0 3px 0 var(--ra-deep, #0b2a7a));
+  animation: ch-run .5s steps(8) infinite;
+}
+#ui .ch-sprite[data-id="jifeng"] { background-image: url("/assets/ui/chase/jifeng-run.png"); animation-duration: .46s; }
+#ui .ch-sprite[data-id="nannan"] { background-image: url("/assets/ui/chase/nannan-run.png"); }
+#ui .ch-sprite[data-id="lulu"] { background-image: url("/assets/ui/chase/lulu-run.png"); }
+#ui .ch-sprite[data-id="tete"] { background-image: url("/assets/ui/chase/tete-run.png"); }
+@keyframes ch-run { to { background-position: 114.2857% 0; } }
+#ui .ch-icon[data-running="false"] .ch-sprite { animation-play-state: paused; }
+#hud.is-paused .chase-hud * { animation-play-state: paused !important; }
+/* 角色剪影上下颠一点；疾风越近越往前扑 */
+#ui .ch-runner .ch-sprite { animation: ch-run .42s steps(8) infinite, ch-bob .21s ease-in-out infinite alternate; }
+@keyframes ch-bob { to { translate: 0 -4%; } }
+#ui .ch-chaser .ch-sprite { scale: calc(1 + var(--danger) * .18); }
+#ui .chase-hud.is-in .ch-icon { animation: ch-drop .5s .28s cubic-bezier(.2, 1.7, .4, 1) both; }
+#ui .chase-hud.is-in .ch-runner { animation-delay: .38s; }
+@keyframes ch-drop { from { transform: translateY(-60%) scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
+/* 速度线 + 扬尘 */
+#ui .ch-speed {
+  position: absolute; right: 78%; top: 38%; width: 46%; height: 30%;
+  background: repeating-linear-gradient(180deg, transparent 0 22%, #fff 22% 34%, transparent 34% 56%);
+  -webkit-mask: linear-gradient(90deg, transparent, #000); mask: linear-gradient(90deg, transparent, #000);
+  opacity: .8; animation: ch-lines .3s linear infinite;
+}
+@keyframes ch-lines { from { transform: translateX(20%); opacity: .9; } to { transform: translateX(-30%); opacity: .2; } }
+#ui .ch-runner[data-status="rose"] .ch-speed { width: 80%; right: 70%; opacity: 1; background: repeating-linear-gradient(180deg, transparent 0 18%, #ffd25a 18% 32%, transparent 32% 52%); }
+#ui .ch-dust {
+  position: absolute; left: 30%; bottom: 4%; width: 22%; aspect-ratio: 1; border-radius: 50%;
+  background: #fff; box-shadow: 0 0 0 2px var(--ik, #15121c);
+  animation: ch-dust .42s ease-out infinite;
+}
+@keyframes ch-dust { 0% { transform: translate(0, 0) scale(.3); opacity: .9; } 100% { transform: translate(-120%, -40%) scale(.05); opacity: 0; } }
+#ui .ch-icon[data-running="false"] .ch-dust { display: none; }
+/* 受击时角色剪影抖 / 倒 */
+#ui .ch-runner[data-status="knockC4"] .ch-sprite,
+#ui .ch-runner[data-status="knockGrenade"] .ch-sprite { animation-play-state: paused; rotate: -80deg; translate: 0 18%; transition: rotate .25s cubic-bezier(.4, 1.6, .5, 1); }
+#ui .ch-runner[data-status="shock"] .ch-sprite { animation: ch-run .9s steps(8) infinite, ch-zap .06s steps(2) infinite; }
+@keyframes ch-zap { 50% { translate: 3% -2%; filter: drop-shadow(0 0 4px #5fe1ff) brightness(1.6); } }
+#ui .ch-runner[data-status="stumble"] .ch-sprite,
+#ui .ch-runner[data-status="web"] .ch-sprite,
+#ui .ch-runner[data-status="emp"] .ch-sprite { animation-duration: 1.1s, .21s; }
+#ui .ch-runner.is-cast { animation: ch-cast .5s cubic-bezier(.2, 1.8, .4, 1); }
+@keyframes ch-cast { 30% { transform: translateY(-30%) scale(1.25) rotate(-8deg); } 100% { transform: none; } }
+/* 疾风被困：状态贴纸 + 灰掉 */
+#ui .ch-hold {
+  position: absolute; right: 78%; top: 1%; width: 46%; aspect-ratio: 1; display: grid;
+  border-radius: 50%; background: #fff; box-shadow: 0 0 0 2.5px var(--ik, #15121c), 0 3px 0 2.5px var(--ik, #15121c);
+  scale: 0; transition: scale .3s cubic-bezier(.2, 1.8, .4, 1);
+}
+#ui .ch-hold svg { width: 78%; height: 78%; margin: auto; }
+#ui .ch-chaser:not([data-hold=""]):is([data-hold]) .ch-hold { scale: 1; animation: st-wiggle .6s ease-in-out infinite; }
+#ui .ch-chaser[data-hold="frost"] .ch-sprite { filter: drop-shadow(1.6px 0 0 #bff4ff) drop-shadow(-1.6px 0 0 #bff4ff) drop-shadow(0 1.6px 0 #bff4ff) drop-shadow(0 -1.6px 0 #bff4ff) drop-shadow(0 0 6px #5fe1ff); }
+#ui .ch-chaser.is-hit { animation: ch-hit .5s cubic-bezier(.2, 1.8, .4, 1); }
+@keyframes ch-hit { 0% { transform: scale(1); } 25% { transform: scale(1.18) rotate(7deg); } 60% { transform: scale(.94) rotate(-4deg); } 100% { transform: none; } }
+#ui .ch-chaser.is-hit::after {
+  content: ""; position: absolute; inset: -40%; border-radius: 50%;
+  background: conic-gradient(from 0deg, #fff 0 6deg, transparent 6deg 30deg, #fff 30deg 36deg, transparent 36deg 60deg, #fff 60deg 66deg, transparent 66deg 90deg, #fff 90deg 96deg, transparent 96deg 120deg, #fff 120deg 126deg, transparent 126deg 150deg, #fff 150deg 156deg, transparent 156deg 180deg, #fff 180deg 186deg, transparent 186deg 210deg, #fff 210deg 216deg, transparent 216deg 240deg, #fff 240deg 246deg, transparent 246deg 270deg, #fff 270deg 276deg, transparent 276deg 300deg, #fff 300deg 306deg, transparent 306deg 330deg, #fff 330deg 336deg, transparent 336deg);
+  -webkit-mask: radial-gradient(circle, transparent 35%, #000 36% 62%, transparent 63%); mask: radial-gradient(circle, transparent 35%, #000 36% 62%, transparent 63%);
+  animation: ch-burst .45s ease-out forwards;
+}
+@keyframes ch-burst { from { scale: .3; opacity: 1; } to { scale: 1.3; opacity: 0; } }
+
+/* The chase distance and stopped state read in their own row below the arc (bottom edge). */
+#ui .ch-readout {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 4px);
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 24px;
+  padding: 3px 11px 5px;
+  background: #15121c;
+  border: 2px solid #fffaf0;
+  border-radius: 7px 2px 8px 3px;
+  box-shadow: 0 0 0 2px #15121c, 2px 3px 0 2px var(--ra-deep);
+  white-space: nowrap;
+  overflow: hidden;
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+#ui .ch-readout::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #3be8ff 0%, #ffe44d 55%, #ff3b5c 100%);
+  transform-origin: left center;
+  transform: scaleX(var(--gap-ratio, 0));
+  transition: transform .12s linear;
+}
+#ui .chase-hud[data-trend="closing"] .ch-readout {
+  border-color: #ff6b7a;
+  box-shadow: 0 0 0 2px #15121c, 0 0 calc(6px + var(--danger) * 10px) rgb(255 59 92 / 65%), 2px 3px 0 2px #6b0f22;
+}
+#ui .chase-hud[data-trend="away"] .ch-readout {
+  border-color: #5ee7ff;
+  box-shadow: 0 0 0 2px #15121c, 0 0 8px rgb(59 232 255 / 45%), 2px 3px 0 2px var(--ra-deep);
+}
+#ui .chase-hud[data-trend="held"] .ch-readout {
+  border-color: #ffe44d;
+  box-shadow: 0 0 0 2px #15121c, 0 0 9px rgb(255 228 77 / 55%), 2px 3px 0 2px #4a3500;
+}
+#ui .ch-trend {
+  font: 400 14px/1 var(--st-num, "Titan One");
+  letter-spacing: -.12em;
+}
+#ui .ch-trend:is([data-trend="even"], [data-trend="held"]) { display: none; }
+#ui .ch-trend[data-trend="closing"]::before { content: "»»"; color: #ff6b7a; animation: ch-chev-close .42s ease-in-out infinite; display: inline-block; }
+#ui .ch-trend[data-trend="away"]::before { content: "««"; color: #5ee7ff; animation: ch-chev-away .62s ease-in-out infinite; display: inline-block; }
+@keyframes ch-chev-close { 0%, 100% { transform: translateX(-1px); opacity: .7; } 50% { transform: translateX(2.5px); opacity: 1; } }
+@keyframes ch-chev-away { 0%, 100% { transform: translateX(1px); opacity: .65; } 50% { transform: translateX(-2.5px); opacity: 1; } }
+#ui .ch-meters {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  font: 400 19px/1 var(--st-num, "Titan One");
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+#ui .ch-meters small { font-size: 11.5px; color: var(--ra-light); }
+#ui .chase-hud[data-range="far"] .ch-meters { font-size: 16px; }
+#ui .chase-hud[data-danger="high"] .ch-meters { color: #ff9ca5; }
+#ui .ch-meters.bump { animation: ch-bump .34s cubic-bezier(.2, 1.65, .4, 1); }
+#ui .ch-meters.tick-close { animation: ch-tick-close .22s cubic-bezier(.2, 1.5, .4, 1); }
+#ui .ch-meters.tick-away { animation: ch-tick-away .22s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes ch-bump { 0% { scale: 1.24 .82; color: #ffe44d; } 100% { scale: 1; } }
+@keyframes ch-tick-close { 0% { scale: 1.14 .90; color: #ff6b7a; } 100% { scale: 1; } }
+@keyframes ch-tick-away { 0% { scale: 1.10 .94; color: #5ee7ff; } 100% { scale: 1; } }
+#ui .ch-held-word {
+  background: #ffd259;
+  padding: 3px 5px;
+  border-radius: 2px;
+  color: #15121c;
+  font: 400 10px/1 var(--st-num, "Titan One");
+  letter-spacing: .06em;
+}
+#ui .ch-held-word[hidden], #ui .ch-shell[hidden] { display: none; }
+#ui .ch-shell {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 9%;
+  translate: -50% -55%;
+  rotate: var(--a);
+  z-index: 2;
+  filter: drop-shadow(0 0 4px #ffba5c);
+}
+#ui .ch-shell svg { display: block; width: 100%; }
+
+/* ---------- 弧线上的标记 ---------- */
+#ui .ch-markers { position: absolute; inset: 0; }
+#ui .ch-marker {
+  position: absolute; left: var(--x); top: var(--y); width: 9%; aspect-ratio: 1; translate: -50% -50%;
+  display: grid; border-radius: 50%; background: #fff;
+  box-shadow: 0 0 0 2.5px var(--ik, #15121c), 0 3px 0 2.5px var(--ra-deep, #0b2a7a);
+  scale: 0; transition: scale .4s cubic-bezier(.2, 1.9, .4, 1), left .05s linear, top .05s linear;
+}
+#ui .ch-marker svg { width: 80%; height: 80%; margin: auto; }
+#ui .ch-marker.is-placed { scale: 1; animation: ch-float 1.4s ease-in-out infinite alternate; }
+#ui .ch-marker--frost { background: #d9f6ff; }
+#ui .ch-marker--fire { background: #fff0d6; }
+#ui .ch-marker--toy { background: #ffe3f1; }
+@keyframes ch-float { from { rotate: -8deg; } to { rotate: 8deg; } }
+#ui .ch-marker.is-gone { animation: ch-pop-out .4s ease-in forwards; }
+@keyframes ch-pop-out { 40% { scale: 1.6; } 100% { scale: 0; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  #ui .chase-hud *, #ui .chase-hud { animation: none !important; transition: none !important; }
+}
+html.reduce-motion #ui .chase-hud *, html.reduce-motion #ui .chase-hud { animation: none !important; transition: none !important; }
+
+/* 剪影加描边（白 + 黑），与标题页一致 */
+#ui .ch-sprite {
+  filter:
+    drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff)
+    drop-shadow(1.6px 0 0 #15121c) drop-shadow(-1.6px 0 0 #15121c) drop-shadow(0 1.6px 0 #15121c) drop-shadow(0 -1.6px 0 #15121c) !important;
+}

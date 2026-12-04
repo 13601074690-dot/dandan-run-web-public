@@ -1,0 +1,89 @@
+/* 右侧公用道具栏（2026-11-13）· 与左侧专属道具栏镜像，INKWAVE 墨贴纸语法。 */
+#ui .reward-dock {
+  --slot: clamp(46px, 12.5vw, 54px);
+  position: absolute;
+  z-index: 3;
+  top: max(calc(env(safe-area-inset-top, 0px) + 300px), 42%);
+  right: max(10px, calc(env(safe-area-inset-right, 0px) + 6px));
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  padding: 10px 7px 10px;
+  border-radius: 30% 40% 36% 26% / 18% 14% 20% 16%;
+  background: linear-gradient(170deg, var(--ik-panel-2, #2c2540), var(--ik, #15121c) 78%);
+  box-shadow: var(--ik-sticker, 0 0 0 2.5px #fff, 0 0 0 5px #15121c, 0 5px 0 5px #0b2a7a);
+  transform-origin: 100% 50%;
+}
+#ui .reward-dock[hidden] { display: none; }
+#ui .reward-dock.is-in { animation: rd-in .6s cubic-bezier(.2, 1.6, .35, 1) both; }
+@keyframes rd-in { 0% { transform: translateX(130%) rotate(12deg) scale(.6); } 60% { transform: translateX(-6%) rotate(-3deg) scale(1.05); } 100% { transform: none; } }
+/* 墨滴（用户：要更多墨滴） */
+#ui .reward-dock::after {
+  content: ""; position: absolute; left: 28%; top: calc(100% - 4px); width: 7px; height: 14px;
+  background: var(--ik, #15121c); border-radius: 0 0 999px 999px;
+  box-shadow: 2.5px 0 0 #fff, -2.5px 0 0 #fff, 0 2.5px 0 #fff;
+  transform-origin: top; animation: ik-drip 3.6s ease-in-out infinite;
+}
+#ui .rd-tag {
+  font: 400 11px/1 var(--st-num, "Titan One"); letter-spacing: .08em; color: var(--ra-light, #a3bdff);
+  -webkit-text-stroke: 3px var(--ik, #15121c); paint-order: stroke fill; transform: rotate(4deg);
+}
+#ui .rd-slot {
+  position: relative; width: var(--slot); height: var(--slot); padding: 0; border: 0; cursor: pointer;
+  display: grid; border-radius: 46% 54% 50% 50% / 58% 52% 48% 42%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 18%, #f3efe6 60%, #ddd6c8);
+  box-shadow: 0 0 0 2.5px var(--ik, #15121c), 0 4px 0 2.5px var(--ra-deep, #0b2a7a);
+  transition: transform .18s cubic-bezier(.2, 1.8, .4, 1), filter .2s;
+}
+#ui .rd-slot[data-state="empty"] {
+  background: transparent; box-shadow: inset 0 0 0 2px rgb(255 255 255 / 30%); cursor: default;
+  outline: 2px dashed rgb(255 255 255 / 22%); outline-offset: -7px;
+}
+#ui .rd-slot.is-pressed { transform: scale(.86) rotate(-4deg); }
+#ui .rd-slot.pop { animation: rd-pop .5s cubic-bezier(.2, 1.9, .4, 1); }
+@keyframes rd-pop { 0% { transform: scale(.3) rotate(-30deg); } 60% { transform: scale(1.18) rotate(6deg); } 100% { transform: none; } }
+#ui .rd-slot[data-state="ready"] .rd-icon { animation: rd-idle 2.4s ease-in-out infinite; }
+@keyframes rd-idle { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg) translateY(-2px); } }
+#ui .rd-icon { width: 78%; height: 78%; margin: auto; display: grid; }
+#ui .rd-icon svg { width: 100%; height: 100%; overflow: visible; }
+#ui .rd-count {
+  position: absolute; right: -9px; top: -8px;
+  font: 400 15px/1 var(--st-num, "Titan One"); color: #fff;
+  -webkit-text-stroke: 4px var(--ik, #15121c); paint-order: stroke fill;
+  text-shadow: 1px 2px 0 var(--ra, #2f6bff), 2px 3px 0 var(--ik, #15121c);
+}
+#ui .rd-count.flip { animation: rd-flip .4s cubic-bezier(.2, 1.9, .4, 1); }
+@keyframes rd-flip { 0% { transform: scale(2) rotate(-20deg); } 100% { transform: none; } }
+#ui .rd-key {
+  position: absolute; left: -7px; bottom: -6px; width: 16px; height: 16px; border-radius: 50%;
+  display: grid; place-items: center; font: 400 10px/1 var(--st-num, "Titan One");
+  color: var(--ik, #15121c); background: #fff; box-shadow: 0 0 0 2px var(--ik, #15121c);
+}
+#ui .rd-slot[data-state="empty"] .rd-key { opacity: .35; }
+@media (hover: none) { #ui .rd-key { display: none; } }
+#ui .reward-dock[data-full="true"] .rd-tag::after { content: " MAX"; color: #ffd23a; }
+#ui .rd-buffs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-start; }
+#ui .rd-buff {
+  --buff-bg: #ffe44d;
+  --buff-alt: #3be8ff;
+  display: flex; align-items: center; gap: 4px; padding: 2px 8px 3px 6px; border-radius: 0;
+  border: 2.4px solid #111018;
+  box-shadow: 2px 2px 0 var(--buff-alt), 3.8px 3.8px 0 #111018;
+  background: linear-gradient(118deg, var(--buff-bg) 0 64%, var(--buff-alt) 64.5%);
+  transform: skewX(-8deg);
+  animation: rd-pop .45s cubic-bezier(.2, 1.9, .4, 1);
+}
+#ui .rd-buff svg { width: 16px; height: 16px; transform: skewX(8deg); }
+#ui .rd-buff b {
+  font: 400 13px/1 var(--ui04-fat, "Cherry Bomb One", "Bagel Fat One", "KN Bobohei", "ZCOOL KuaiLe", sans-serif);
+  color: #fffdf5;
+  -webkit-text-stroke: 2.6px #111018;
+  paint-order: stroke fill;
+  text-shadow: 1px 1.5px 0 #111018;
+  font-variant-numeric: tabular-nums;
+  transform: skewX(8deg);
+}
+#ui .rd-buff[data-kind="stim"] { --buff-bg: #c8ff29; --buff-alt: #3be8ff; }
+#ui .rd-buff[data-kind="rose"] { --buff-bg: #ffe44d; --buff-alt: #ff2d55; }
+#ui .rd-buff[data-kind="drone"] { --buff-bg: #3be8ff; --buff-alt: #ffe44d; }
+html.reduce-motion #ui .reward-dock, html.reduce-motion #ui .reward-dock * { animation: none !important; }

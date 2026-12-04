@@ -1,0 +1,416 @@
+/* ============================================================================
+   UI-07 · 全局前端 UI & 跑局 HUD 含阴影零重叠与商业级等距排版精修
+   ----------------------------------------------------------------------------
+   - 按“含硬投影 / 外描边 / 柔和外阴影的完整视觉包围盒”校准全 6 屏菜单弹窗与全视口
+     跑局 HUD 的外边距对称度与纵向/横向等距节奏；
+   - 严守 tools/check-hud-fit.mjs 在 320×568 / 360×800 / 390×844 / 430×932 /
+     720×540 / 1440×900 六视口下的所有几何与交互约束。
+   ============================================================================ */
+
+/* ============================================================================
+   1. 菜单全 6 屏 & 弹窗（含 4~9px 漫画硬投影后的对称边距与等距行距）
+   ============================================================================ */
+
+/* 1A. 标题主屏：右下角版本号扣减 3px 阴影后与左/底安全边距对称（16px） */
+:root .ink-title .ink-corner {
+  right: calc(env(safe-area-inset-right, 0px) + 19px) !important;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 17px) !important;
+}
+:root .ink-title .start-note {
+  margin-top: 14px !important;
+}
+
+/* 1B. 大厅屏：右侧工具键 & 底部 CTA 栈扣减硬投影右偏置，左右视觉留白严格对称 */
+:root .menu-root .ink-lobby .ink-rail {
+  right: calc(env(safe-area-inset-right, 0px) + 20px) !important;
+  gap: 17px !important; /* 17px - 5px 硬底影 = 12px 等距视觉间隔 */
+}
+:root .menu-root .ink-lobby .ink-foot {
+  padding-left: calc(env(safe-area-inset-left, 0px) + 16px) !important;
+  padding-right: calc(env(safe-area-inset-right, 0px) + 21px) !important;
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 19px) !important;
+  gap: 19px !important; /* 19px - 6~7px 硬底影 = 12~13px 均匀呼吸感 */
+}
+
+/* 1C. 选角屏：顶栏 3 列严格居中标题；底栏对称右投影留白 + 均匀行距 */
+:root .menu-root .ink-select .ink-head {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+  align-items: center !important;
+  column-gap: 8px !important;
+  padding-left: calc(env(safe-area-inset-left, 0px) + 16px) !important;
+  padding-right: calc(env(safe-area-inset-right, 0px) + 19px) !important;
+}
+:root .menu-root .ink-select .ink-head #select-back {
+  justify-self: start !important;
+}
+:root .menu-root .ink-select .ink-head .ink-head-title {
+  justify-self: center !important;
+  margin-inline: 0 !important;
+}
+:root .menu-root .ink-select .ink-head .ink-counter {
+  justify-self: end !important;
+}
+:root .menu-root .ink-select .ink-select-foot {
+  padding-left: calc(env(safe-area-inset-left, 0px) + 16px) !important;
+  padding-right: calc(env(safe-area-inset-right, 0px) + 22px) !important;
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 20px) !important;
+  gap: 20px !important; /* 20px - 8px 卡片硬底影 = 12px 视觉间距 */
+}
+
+/* 1D. 设置 / 道具详情 / 暂停 / 结算弹窗：收敛柔和环境影避免 430px 视口左右裁切 */
+:root .menu-root .ink-modal .ink-card,
+:root #ui .pause-overlay .pause-card,
+:root #ui .gameover .gameover-card {
+  max-width: min(374px, calc(100vw - 44px)) !important;
+  box-shadow: 7px 9px 0 var(--u5b-ink, #12101a), 0 10px 16px rgb(0 0 0 / 32%) !important;
+}
+
+/* 设置弹窗内部等距行距与右投影对齐 */
+:root .menu-root .ink-settings {
+  max-width: min(414px, calc(100vw - 32px)) !important;
+  padding: 18px 20px 16px !important;
+}
+:root .menu-root .ink-settings .ink-settings-rows,
+:root .menu-root .ink-settings .ink-set-list {
+  gap: 14px !important;
+}
+:root .menu-root .ink-settings #settings-close {
+  margin-top: 12px !important;
+}
+
+/* 暂停弹窗：按钮间 18px（扣除 6px 硬底影后为干净 12px 等距视觉间隙） */
+:root #ui .pause-overlay .pause-card {
+  padding: 24px 26px 24px 22px !important;
+}
+:root #ui .pause-overlay .pause-actions {
+  gap: 18px !important;
+  margin-top: 20px !important;
+}
+
+/* 结算弹窗：分数板、三条数据行、双操作按钮统一 12px 含阴影视觉等距，宽度完全齐平 */
+:root #ui .gameover .gameover-card {
+  padding: 22px 26px 22px 22px !important;
+}
+:root #ui .gameover .gameover-score {
+  margin: 14px 0 0 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+:root #ui .gameover .gameover-stats {
+  gap: 16px !important; /* 16px - 4.5px 底影 = 11.5px 均匀行距 */
+  margin: 18px 0 0 !important; /* 18px - 6px 分数板底影 = 12px 视觉间距 */
+}
+:root #ui .gameover .manifest-row,
+:root #ui .gameover .manifest-row.manifest-best {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  transform: none !important;
+}
+:root #ui .gameover .gameover-actions {
+  gap: 18px !important; /* 18px - 6px 主按钮底影 = 12px 视觉间距 */
+  margin: 18px 0 0 !important;
+}
+
+@media (max-height: 640px) {
+  :root #ui .pause-overlay .pause-card,
+  :root #ui .gameover .gameover-card {
+    padding: 18px 22px 18px 18px !important;
+  }
+  :root #ui .pause-overlay .pause-actions,
+  :root #ui .gameover .gameover-actions {
+    gap: 14px !important;
+    margin-top: 14px !important;
+  }
+  :root #ui .gameover .gameover-stats {
+    gap: 13px !important;
+    margin-top: 14px !important;
+  }
+}
+
+/* ============================================================================
+   2. 跑局全视口 HUD（统一四角锚点 + 唯一右侧竖向道具栏 + 全比例等距自适应）
+   ============================================================================ */
+
+#ui #hud {
+  --hud-edge: clamp(10px, 2vmin, 24px);
+}
+
+/* 2A. 左上分数/米数板：随视口短边平滑缩放，保证横竖屏与宽窄屏比例一致 */
+#ui #hud[data-hud01="a"] {
+  --metric-y: clamp(18px, 3.2vh, 38px);
+  --metric-inset: var(--hud-edge);
+  --metric-gap: clamp(8px, 1.3vmin, 14px);
+  --metric-width: clamp(148px, min(44vw, 38vh), 260px);
+  --metric-height-score: clamp(46px, 9.2vmin, 72px);
+  --metric-height-distance: clamp(36px, 7.2vmin, 56px);
+  --metric-font-score: clamp(34px, 7.6vmin, 66px);
+  --metric-font-distance: clamp(24px, 5.4vmin, 46px);
+}
+#ui #hud[data-hud01="a"] .hud-stack {
+  top: calc(var(--safe-top, 0px) + clamp(40px, 7.2vh, 64px)) !important;
+  left: calc(env(safe-area-inset-left, 0px) + clamp(18px, 2.8vmin, 28px)) !important;
+}
+
+/* 2B. 左上事件流：紧跟 #hud-distance 下方等距排列（--feed-top 由 Hud.syncResponsiveLayout 精确对齐） */
+#ui .rg-feed {
+  left: calc(env(safe-area-inset-left, 0px) + var(--hud-edge)) !important;
+  top: var(--feed-top, calc(var(--safe-top, 0px) + 196px)) !important;
+  gap: clamp(6px, 1.1vmin, 10px);
+}
+#ui .rg-toasts {
+  gap: clamp(6px, 1.1vmin, 10px);
+}
+#ui .rg-feed .rd-buffs {
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+
+/* 2C. 右上暂停键 + 金币板：固定右上安全边距，暂停键与金币板扣投影后等距 */
+#ui #hud .hud-side {
+  top: calc(var(--safe-top, 0px) + var(--hud-edge)) !important;
+  right: calc(env(safe-area-inset-right, 0px) + var(--hud-edge)) !important;
+  gap: clamp(14px, 2.4vmin, 22px) !important;
+}
+
+/* 2D. 唯一右侧竖向 5 槽道具栏（上 2 专属/大招 + 横向分割线 + 下 3 盒子道具）：
+   始终贴右竖排，垂直位置与等比缩放由 Hud.syncResponsiveLayout 按右上金币板与右下角色名牌的
+   精确中点与可用高度实时计算，确保上下留白严格等距、绝不切为底部横排。 */
+#ui .item-dock {
+  display: grid !important;
+  grid-auto-flow: row !important;
+  justify-items: center !important;
+  align-items: center !important;
+  left: auto !important;
+  bottom: auto !important;
+  right: calc(env(safe-area-inset-right, 0px) + var(--hud-edge)) !important;
+  top: var(--dock-center-y, 52%) !important;
+  width: auto !important;
+  margin: 0 !important;
+  scale: 1 !important;
+  transform: translateY(-50%) scale(var(--dock-fit-scale, 1));
+  transform-origin: right center !important;
+  gap: clamp(10px, 1.8vmin, 16px) !important;
+  --dock-label-width: clamp(58px, 10.5vmin, 82px);
+  --dock-label-gap: clamp(5px, 1.1vmin, 12px);
+  --dock-name-size: clamp(10px, 1.6vmin, 13px);
+}
+#ui .item-dock[hidden] {
+  display: none !important;
+}
+#ui .item-dock .rg-dock,
+#ui .item-dock .reward-dock {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  justify-items: center !important;
+  gap: clamp(9px, 1.6vmin, 14px) !important;
+}
+#ui .item-dock .rg-dock {
+  --slot: clamp(46px, 8.2vmin, 70px) !important;
+}
+#ui .item-dock .reward-dock {
+  --slot: clamp(38px, 6.8vmin, 58px) !important;
+}
+#ui .item-dock .item-dock-rule {
+  align-self: center !important;
+  width: 68% !important;
+  height: 3px !important;
+  flex: none !important;
+}
+#ui .item-dock .item-dock-name {
+  min-height: calc(var(--dock-name-size) * 1.15) !important;
+  white-space: nowrap !important;
+}
+
+/* 手机横屏等极矮视口（高度 < 520px）：隐藏右侧道具文字标签，释放垂直空间让 5 枚圆图标更大更易点按 */
+@media (max-height: 519px) {
+  #ui .item-dock {
+    gap: 7px !important;
+    --dock-label-width: var(--slot);
+    --dock-label-gap: 0px;
+  }
+  #ui .item-dock .rg-dock,
+  #ui .item-dock .reward-dock {
+    gap: 7px !important;
+  }
+  #ui .item-dock .rg-dock {
+    --slot: 46px !important;
+  }
+  #ui .item-dock .reward-dock {
+    --slot: 40px !important;
+  }
+  #ui .item-dock .item-dock-name {
+    display: none !important;
+  }
+  #ui #hud .pause-button {
+    width: 36px !important;
+    height: 36px !important;
+  }
+  #ui #hud .hud-side {
+    gap: 10px !important;
+  }
+  #ui #hud .hud-coin-plate {
+    transform: scale(0.84);
+    transform-origin: right top;
+  }
+  #ui .backpack-hud .bp-name {
+    display: none !important;
+  }
+}
+
+/* 2E. 左下背包 HUD：全横竖屏固定左下安全角，图标随视口短边平滑缩放 */
+#ui .backpack-hud {
+  --bp-slot: clamp(38px, 6.8vmin, 60px);
+  left: calc(env(safe-area-inset-left, 0px) + var(--hud-edge)) !important;
+  bottom: calc(var(--safe-bottom, 0px) + var(--hud-edge)) !important;
+  top: auto !important;
+  row-gap: clamp(3px, 0.8vmin, 7px);
+}
+#ui .backpack-hud .bp-name {
+  font-size: clamp(10px, 1.5vmin, 13px);
+}
+
+/* 2F. 右下角色名牌 HUD：全横竖屏固定右下安全角，与左下背包严格底边齐平 */
+#ui #hud .hud-runner {
+  top: auto !important;
+  right: calc(env(safe-area-inset-right, 0px) + var(--hud-edge)) !important;
+  bottom: calc(var(--safe-bottom, 0px) + var(--hud-edge)) !important;
+  min-width: clamp(64px, 11vmin, 108px);
+}
+#ui #hud .hud-runner b {
+  font-size: clamp(12px, 2vmin, 16px);
+  padding: clamp(2px, 0.4vmin, 4px) clamp(6px, 1.1vmin, 10px);
+}
+#ui #hud .hud-runner::before {
+  font-size: clamp(6.5px, 1vmin, 8.5px);
+}
+
+/* 2G. 底部居中追击进度条 + 居中提醒（位于左下背包与右下名牌正中间，视野开阔且不互碰） */
+#ui .chase-hud {
+  top: auto !important;
+  bottom: calc(var(--safe-bottom, 0px) + clamp(36px, 4.4vh, 44px)) !important;
+  width: clamp(144px, min(42vw, 38vh), 330px) !important;
+}
+#ui .ch-readout {
+  top: calc(100% + 4px) !important;
+}
+#ui .run-callouts {
+  bottom: calc(var(--safe-bottom, 0px) + clamp(122px, 21.5vh, 202px)) !important;
+  width: min(268px, calc(100vw - clamp(160px, 42vw, 300px))) !important;
+  gap: clamp(10px, 1.8vmin, 18px);
+}
+/* 取消旧版“底部横排道具栏”遗留的里程碑右偏 hack，确保里程碑与预警始终居中并远离右侧竖排道具栏 */
+#ui #hud:has(.rg-feed .rg-toast) .hj-milestones {
+  align-self: center !important;
+  margin-right: 0 !important;
+}
+#ui #hud .hint {
+  top: calc(var(--safe-top, 0px) + clamp(12px, 2vh, 20px)) !important;
+  bottom: auto !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  max-width: min(360px, calc(100vw - clamp(180px, 46vw, 340px))) !important;
+}
+
+/* 极窄/极矮竖屏微调（如 320×568）：收紧底部追击条宽度与左侧 toast 高度，保证与四角完全零碰撞 */
+@media (max-width: 365px) {
+  #ui .chase-hud {
+    width: 136px !important;
+    bottom: calc(var(--safe-bottom, 0px) + 36px) !important;
+  }
+  #ui .ch-readout {
+    min-height: 20px;
+    padding: 2px 7px 3px;
+  }
+  #ui .ch-meters {
+    font-size: 14px;
+  }
+  #ui .backpack-hud {
+    --bp-slot: 34px;
+    row-gap: 2px;
+  }
+  #ui .backpack-hud .bp-name {
+    display: none;
+  }
+  #ui #hud .hud-runner {
+    min-width: 56px;
+  }
+  #ui .run-callouts {
+    width: 148px !important;
+    bottom: calc(var(--safe-bottom, 0px) + 116px) !important;
+    gap: 11px;
+  }
+  #ui .rg-alert {
+    --alert-chip: 36px;
+  }
+  #ui .rg-feed[data-ui04] .rg-toast {
+    --toast-bar-h: 28px;
+  }
+}
+
+@media (max-height: 519px) {
+  #ui #hud[data-hud01="a"] {
+    --metric-height-score: 44px;
+    --metric-height-distance: 34px;
+    --metric-font-score: 32px;
+    --metric-font-distance: 23px;
+  }
+  #ui #hud[data-hud01="a"] .hud-stack {
+    top: calc(var(--safe-top, 0px) + 28px) !important;
+  }
+  #ui .chase-hud {
+    bottom: calc(var(--safe-bottom, 0px) + 32px) !important;
+    width: clamp(150px, 28vw, 230px) !important;
+  }
+  #ui .ch-readout {
+    min-height: 20px;
+    padding: 2px 8px 3px;
+  }
+  #ui .ch-meters {
+    font-size: 14px;
+  }
+  #ui .run-callouts {
+    bottom: calc(var(--safe-bottom, 0px) + 92px) !important;
+    gap: 8px;
+  }
+  #ui .rg-feed[data-ui04] .rg-toast {
+    --toast-bar-h: 26px;
+  }
+  #ui .rg-feed[data-ui04] .rg-toast:nth-child(n + 3) {
+    position: absolute;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+@media (max-width: 699px) and (max-height: 650px), (max-aspect-ratio: 1/1) and (max-height: 650px) {
+  #ui .rg-feed[data-ui04] .rg-toast:nth-child(n + 3) {
+    position: absolute;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+@media (min-width: 700px) and (min-aspect-ratio: 1/1) and (max-height: 620px) {
+  #ui .hj-sticker b {
+    font-size: min(26px, calc(185px / var(--hj-glyphs, 6)));
+    padding: 4px 12px 5px;
+  }
+  #ui .hj-wing {
+    width: 22px;
+    height: 28px;
+    scale: .76;
+  }
+  #ui .rg-alert {
+    --alert-chip: 38px;
+  }
+  #ui .rg-feed[data-ui04] .rg-toast {
+    --toast-bar-h: 29px;
+  }
+  #ui .rg-feed[data-ui04] .rg-toast:nth-child(n + 3) {
+    position: absolute;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}

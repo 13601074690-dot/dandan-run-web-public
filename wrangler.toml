@@ -1,0 +1,10 @@
+name = "dandan-run"
+pages_build_output_dir = "dist-pages"
+compatibility_date = "2026-11-01"
+
+# Large game assets (models/audio/textures) live in R2 and are served through
+# the Pages Function at functions/assets/[[path]].js, bypassing the Pages
+# 25 MiB static-asset limit. The static upload excludes assets/ via .assetsignore.
+[[r2_buckets]]
+binding = "GAME_ASSETS"
+bucket_name = "dandan-run-assets"

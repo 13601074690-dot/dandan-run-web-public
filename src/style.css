@@ -1,0 +1,2212 @@
+:root {
+  color-scheme: light only;
+  font-family: var(--font-copy);
+  background: #07080b;
+  -webkit-tap-highlight-color: transparent;
+  --ink: #121a22;
+  --paper: #fff3d6;
+  --coral: #ff5b6e;
+  --yellow: #ffd34e;
+  --silver: #cfd8e0;
+  --silver-hi: #f3f7fa;
+  --silver-deep: #5f6d7a;
+  --blue: #37a7ff;
+  --mint: #93ffd0;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #07080b;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+#debug {
+  position: fixed;
+  left: max(10px, env(safe-area-inset-left));
+  bottom: max(10px, env(safe-area-inset-bottom));
+  z-index: 40;
+  padding: 6px 9px;
+  border-radius: 7px;
+  background: rgb(0 0 0 / 55%);
+  color: #a9ffdf;
+  font: 11px/1.35 ui-monospace, "SFMono-Regular", Consolas, monospace;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  white-space: pre;
+}
+
+#ui {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* During the 560ms cover hand-off the lobby is already mounted at z-index 15.
+   Lift the overlay root so the title's per-layer exit actually paints above it
+   instead of being occluded (which also froze the compositor animations). */
+#ui.title-exiting {
+  z-index: 20;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+}
+
+/* ---------- boot (character GLB preload) ---------- */
+
+.boot-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 20%, #2a3d54 0%, #111823 46%, #07080b 82%),
+    #07080b;
+  color: var(--paper);
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+
+.boot-screen::before {
+  content: none;
+}
+
+.boot-mark {
+  font-size: clamp(34px, 10vw, 46px);
+  letter-spacing: 0.06em;
+  color: var(--yellow);
+  -webkit-text-stroke: 2px var(--ink);
+  text-shadow: 3px 4px 0 var(--coral);
+  animation: bob 2.1s ease-in-out infinite;
+}
+
+.boot-en {
+  margin-bottom: 20px;
+  font-size: 10px;
+  letter-spacing: 0.55em;
+  text-indent: 0.55em;
+  color: #bcd0e0;
+}
+
+.boot-track {
+  width: min(52vw, 210px);
+  height: 7px;
+  border: 2px solid rgb(255 243 214 / 45%);
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgb(0 0 0 / 38%);
+}
+
+.boot-bar {
+  display: block;
+  height: 100%;
+  width: 100%;
+  transform: scaleX(0.06);
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--yellow), var(--coral));
+  transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.boot-text {
+  margin-top: 4px;
+  font: 500 10px/1.5 var(--font-copy);
+  letter-spacing: 0.12em;
+  color: #9fb4c6;
+}
+
+.boot-screen.failed .boot-text {
+  color: var(--coral);
+  letter-spacing: 0.02em;
+  text-align: center;
+  padding: 0 24px;
+}
+
+.boot-screen.done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ---------- start (attract title splash) ---------- */
+
+.start-screen {
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  padding: calc(26px + var(--safe-top)) 22px calc(26px + var(--safe-bottom));
+  background: transparent;
+  /* A hairline rim and a faint top glow: the whole viewport reads as one
+     sheet of glass laid over the hall. */
+  box-shadow:
+    inset 0 0 0 1px rgb(255 248 232 / 7%),
+    inset 0 24px 70px rgb(255 248 232 / 4%);
+}
+
+/* The attract set keeps its cast: the three roster characters stay on stage
+   and this sheet is what softens them. A 76px gaussian blur melts silhouettes
+   into slow colour, the milky sheen gives the pane a body and the thin smoked
+   edge frames the lockup — but the veil no longer blacks the hall out, so the
+   blurred trio still reads as moving shapes behind the glass. The print
+   halftone stays on top as `.start-screen::after`. */
+.start-blur {
+  position: absolute;
+  inset: -56px;
+  background:
+    radial-gradient(ellipse at 22% 14%, rgb(255 248 232 / 17%) 0%, transparent 52%),
+    radial-gradient(ellipse at 80% 76%, rgb(217 255 67 / 7%) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 46%, rgb(7 8 11 / 12%) 0 30%, transparent 66%),
+    radial-gradient(ellipse at 50% 42%, rgb(13 16 23 / 18%) 0%, rgb(9 11 17 / 46%) 64%, rgb(7 8 11 / 84%) 100%),
+    linear-gradient(180deg, rgb(18 21 28 / 58%) 0%, rgb(21 24 31 / 30%) 38%, rgb(18 21 28 / 34%) 64%, rgb(7 8 11 / 80%) 100%);
+  backdrop-filter: blur(76px) saturate(1.18) brightness(0.92) contrast(0.62);
+  -webkit-backdrop-filter: blur(76px) saturate(1.18) brightness(0.92) contrast(0.62);
+  transform: scale(1.05);
+  pointer-events: none;
+}
+
+/* Milk light caught in the glass: broad, soft, never a stripe. Two sheen
+   passes plus a pale wash lift the blur from "unsharp photo" to "milk glass". */
+.start-blur::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 52% 34% at 30% 20%, rgb(255 248 232 / 19%) 0%, transparent 72%),
+    radial-gradient(ellipse 44% 30% at 76% 72%, rgb(47 91 255 / 12%) 0%, transparent 74%),
+    linear-gradient(180deg, rgb(255 248 232 / 11%) 0%, rgb(255 248 232 / 3%) 34%, transparent 62%),
+    linear-gradient(158deg, transparent 44%, rgb(255 248 232 / 6%) 58%, transparent 70%);
+  mix-blend-mode: screen;
+  opacity: 1;
+}
+
+.start-blur::after {
+  content: none;
+}
+
+.start-screen::after {
+  content: none;
+}
+
+/* The alternating ray burst belongs to the roster only. The title page keeps
+   the ink splats at the top and leaves the hall itself as the moving texture. */
+.start-stage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(20px, 4.8vh, 44px);
+  width: min(100%, 430px);
+  /* Bias the lockup toward the optical centre; the splat follows it. */
+  margin-top: clamp(20px, 8vh, 76px);
+  pointer-events: none;
+}
+
+.start-head,
+.start-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.start-head {
+  position: relative;
+  gap: 13px;
+  width: 100%;
+}
+
+.start-foot {
+  gap: 13px;
+}
+
+.start-title {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  filter: drop-shadow(0 16px 24px rgb(6 5 12 / 38%));
+  transform-origin: 50% 62%;
+  animation: title-bounce-in 0.86s cubic-bezier(0.18, 1.42, 0.36, 1) 0.08s both;
+}
+
+@keyframes title-bounce-in {
+  0% { opacity: 0; transform: translateY(-54px) rotate(-7deg) scale(0.58); }
+  42% { opacity: 1; transform: translateY(10px) rotate(1.6deg) scale(1.07); }
+  64% { transform: translateY(-7px) rotate(-3.4deg) scale(0.975); }
+  82% { transform: translateY(3px) rotate(-1.8deg) scale(1.012); }
+  100% { opacity: 1; transform: translateY(0) rotate(-2.2deg) scale(1); }
+}
+
+.start-title-cn {
+  --wm-plate-a: var(--ink-lime);
+  --wm-plate-b: var(--ink-cobalt);
+  --wm-tint: var(--ink-lime);
+  --wm-fill-top: #fff8e7;
+  font-size: clamp(64px, 22.2vw, 118px);
+  line-height: 0.9;
+  letter-spacing: 0.002em;
+}
+
+.start-title-cn span {
+  position: relative;
+  display: inline-block;
+  --r: 0deg;
+  --dy: 0px;
+  transform: rotate(var(--r)) translateY(var(--dy));
+  animation: letter-pop 0.62s cubic-bezier(0.18, 1.5, 0.36, 1) both;
+  /* Four glyphs pop strictly left-to-right; the graffiti lands underneath. */
+  animation-delay: calc(0.18s + var(--i) * 0.11s);
+}
+
+@keyframes letter-pop {
+  0% { opacity: 0; transform: translateY(-40px) rotate(calc(var(--r) + 9deg)) scale(0.5); }
+  55% { opacity: 1; transform: translateY(6px) rotate(calc(var(--r) - 2deg)) scale(1.09); }
+  78% { transform: translateY(-2px) rotate(var(--r)) scale(0.98); }
+  100% { opacity: 1; transform: rotate(var(--r)) translateY(var(--dy)) scale(1); }
+}
+
+.start-title-cn span:nth-child(1) { --r: -3.4deg; --dy: 1px; }
+.start-title-cn span:nth-child(2) { --r: 2.4deg; --dy: -3px; }
+.start-title-cn span:nth-child(3) { --r: -1.6deg; --dy: 2px; }
+.start-title-cn span:nth-child(4) { --r: 3.8deg; --dy: -1px; }
+
+.start-title-en {
+  --bubble-ink: var(--ink-deep);
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(9px, 2.4vw, 15px);
+  /* Clear the single accent plate: it runs 0.195em below the baseline box. */
+  margin-top: clamp(26px, 7vw, 36px);
+  padding: clamp(7px, 1.7vw, 11px) clamp(15px, 4.6vw, 23px) clamp(9px, 2vw, 13px);
+  border: 3px solid var(--ink-deep);
+  border-radius: 15px 7px 17px 6px;
+  background-color: var(--menu-coral);
+  background-image:
+    linear-gradient(164deg, #ffb23d 0%, #ff7a12 58%, #ffc247 100%);
+  background-size: 100% 100%;
+  color: var(--menu-paper);
+  transform: rotate(-1.4deg);
+  font-family: var(--font-bubble);
+  font-size: clamp(31px, 8.7vw, 40px);
+  line-height: 0.92;
+  letter-spacing: 0.032em;
+  box-shadow:
+    6px 7px 0 var(--ink-deep),
+    0 18px 30px rgb(0 0 0 / 42%);
+  animation: tag-in 0.5s 0.52s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+/* Chunky screen-print lettering: one cream fill, a full ink rim, then a hard
+   black offset plate. The ::after pass clips a white gloss band to the same
+   glyphs, so the highlight follows every counter instead of sitting on top. */
+.start-title-en span,
+.start-title-en i {
+  position: relative;
+  display: inline-block;
+  font-style: normal;
+  color: #fff9e8;
+  -webkit-text-stroke: 0.105em var(--bubble-ink);
+  paint-order: stroke fill;
+  text-shadow:
+    0.05em 0.062em 0 var(--bubble-ink),
+    0.095em 0.12em 0 rgb(11 8 15 / 88%);
+  transform-box: fill-box;
+  transform-origin: 50% 80%;
+}
+
+.start-title-en span {
+  transform: rotate(-1.8deg) translateY(-1px);
+}
+
+.start-title-en i {
+  color: var(--ink-lime);
+  font-size: 1.08em;
+  transform: rotate(2.6deg) translateY(1px);
+}
+
+.start-title-en span::after,
+.start-title-en i::after {
+  content: attr(data-text);
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: transparent;
+  -webkit-text-stroke-width: 0;
+  -webkit-text-stroke-color: transparent;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  background-image: linear-gradient(176deg, #fff 0 24%, rgb(255 255 255 / 0%) 46%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  transform: translate(-0.008em, -0.018em);
+  pointer-events: none;
+}
+
+.start-badge {
+  position: relative;
+  z-index: 1;
+  margin-top: 3px;
+  padding: 9px 20px 10px;
+  border: 3px solid var(--ink-deep);
+  border-radius: 4px;
+  background: var(--menu-coral);
+  color: var(--ink-deep);
+  font-family: var(--font-cn);
+  font-size: clamp(13px, 3.8vw, 17px);
+  letter-spacing: 0.1em;
+  transform: rotate(1.6deg);
+  box-shadow: 4px 5px 0 var(--ink-deep);
+  animation:
+    tag-in 0.5s 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both,
+    sway 3.4s ease-in-out 1.2s infinite;
+}
+
+.start-tap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 17px 34px;
+  border: 3px solid var(--ink-deep);
+  border-radius: 999px;
+  background: var(--menu-paper);
+  color: var(--ink-deep);
+  font-family: var(--font-cn);
+  font-size: clamp(19px, 5.6vw, 25px);
+  letter-spacing: 0.1em;
+  box-shadow:
+    0 6px 0 var(--ink-deep),
+    0 18px 34px rgb(0 0 0 / 52%);
+  animation: tap-float 2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.tap-dot {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--ink-orange);
+  border: 2px solid var(--ink-deep);
+  animation: dot-pulse 1.4s ease-in-out infinite;
+}
+
+.start-note {
+  padding-bottom: 4px;
+  font: 500 12px/1.6 var(--font-copy);
+  letter-spacing: 0.14em;
+  color: rgb(247 239 223 / 66%);
+  text-shadow: 0 2px 8px rgb(0 0 0 / 60%);
+}
+
+/* Click: squash, recoil, launch. The page is the first thing the player
+   touches, so it leaves with the same elastic language it arrived with. */
+.start-screen.leaving {
+  pointer-events: none;
+}
+
+.start-screen.leaving .start-stage {
+  animation: title-stage-out 0.54s cubic-bezier(0.55, 0, 0.75, 0.32) both;
+}
+
+.start-screen.leaving .start-blur {
+  animation: start-blur-out 0.5s 0.08s ease both;
+}
+
+/* v0.14.0 hand-off: every print pass exits on its own vector — bursts pop,
+   splats fly, the sheet peels, drips fall, the mascot runs off — and the whole
+   field only fades at the very end so the choreography stays readable. */
+.start-screen.leaving .title-graffiti {
+  animation: tg-field-fade 0.16s 0.34s ease both;
+}
+
+.start-screen.leaving .title-graffiti .tg-burst-a {
+  animation: tg-burst-out-a 0.3s cubic-bezier(0.5, 0, 0.75, 0.3) both;
+}
+
+.start-screen.leaving .title-graffiti .tg-burst-b {
+  animation: tg-burst-out-b 0.28s cubic-bezier(0.5, 0, 0.75, 0.3) 0.04s both;
+}
+
+.start-screen.leaving .title-graffiti .tg-burst-c {
+  animation: tg-burst-out-c 0.26s cubic-bezier(0.5, 0, 0.75, 0.3) 0.02s both;
+}
+
+.start-screen.leaving .title-graffiti .tg-burst-d {
+  animation: tg-burst-out-c 0.24s cubic-bezier(0.5, 0, 0.75, 0.3) 0.06s both;
+}
+
+.start-screen.leaving .title-graffiti .tg-burst-ray {
+  animation: tg-fade-out 0.12s ease both;
+}
+
+.start-screen.leaving .title-graffiti .tg-spray {
+  animation: tg-spray-out 0.28s ease both;
+}
+
+.start-screen.leaving .title-graffiti .tg-slab {
+  animation: tg-slab-out 0.32s cubic-bezier(0.5, 0, 0.75, 0.3) both;
+}
+
+.start-screen.leaving .title-graffiti .tg-ring {
+  animation: tg-ring-out 0.34s cubic-bezier(0.5, 0, 0.75, 0.3) both;
+}
+
+.start-screen.leaving .title-graffiti .tg-wash {
+  animation: tg-wash-out 0.24s ease both;
+}
+
+.start-screen.leaving .title-graffiti .tg-splat-a {
+  animation: tg-splat-out-a 0.28s cubic-bezier(0.5, 0, 0.75, 0.3) both;
+}
+
+.start-screen.leaving .title-graffiti .tg-splat-b {
+  animation: tg-splat-out-b 0.3s cubic-bezier(0.5, 0, 0.75, 0.3) 0.02s both;
+}
+
+.start-screen.leaving .title-graffiti .tg-swash {
+  animation: tg-swash-out 0.24s ease both;
+}
+
+.start-screen.leaving .title-graffiti .tg-swash-face {
+  animation: tg-draw-out 0.22s ease both;
+}
+
+.start-screen.leaving .title-graffiti .tg-drips {
+  animation: tg-drips-out 0.28s ease-in both;
+}
+
+.start-screen.leaving .title-graffiti .tg-spark {
+  animation: tg-spark-out 0.2s ease both;
+}
+
+.start-screen.leaving .title-graffiti .tg-sticker {
+  animation: tg-sticker-out 0.24s cubic-bezier(0.5, 0, 0.75, 0.3) both;
+}
+
+.start-screen.leaving .title-graffiti .tg-details {
+  animation: tg-detail-out 0.2s ease both;
+}
+
+.start-screen.leaving .title-graffiti .tg-runner {
+  animation: tg-runner-out 0.3s cubic-bezier(0.5, 0, 0.75, 0.3) both;
+}
+
+.start-screen.leaving .title-graffiti .tg-runner-track {
+  animation: tg-track-out 0.24s ease-in both;
+}
+
+.start-screen.leaving .title-graffiti .tg-runner-speed,
+.start-screen.leaving .title-graffiti .tg-runner-dust {
+  animation: tg-fade-out 0.14s ease both;
+}
+
+.start-screen.leaving .start-title-cn span {
+  animation: start-letter-out 0.36s cubic-bezier(0.55, 0, 0.75, 0.32) both;
+  animation-delay: calc(var(--i) * 0.045s);
+}
+
+/* Idle attract page: after ten seconds the live hall is frozen and the
+   per-frame backdrop blur is swapped for one static CSS blur of the same
+   strength. The WebGL loop is stopped by the app at the same time; any tap
+   wakes it. */
+#scene {
+  transform-origin: 50% 50%;
+  transition: filter 0.32s ease, transform 0.32s ease;
+}
+
+html.title-idle #scene {
+  filter: blur(48px) saturate(1.12) brightness(0.82);
+  transform: scale(1.06);
+}
+
+html.title-idle .start-blur {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+@keyframes title-stage-out {
+  0% { opacity: 1; transform: translateY(0) scale(1, 1) rotate(0deg); }
+  22% { opacity: 1; transform: translateY(4px) scale(0.93, 1.04) rotate(-1.2deg); }
+  48% { opacity: 1; transform: translateY(-8px) scale(1.07, 0.95) rotate(1.8deg); }
+  100% { opacity: 0; transform: translateY(-11vh) scale(0.78) rotate(-3.6deg); }
+}
+
+@keyframes start-letter-out {
+  0% { opacity: 1; transform: rotate(var(--r)) translateY(var(--dy)); }
+  38% { opacity: 1; transform: translate(9px, -5px) rotate(calc(var(--r) + 6deg)) scale(1.07); }
+  100% { opacity: 0; transform: translate(78px, -26px) rotate(calc(var(--r) + 20deg)) scale(0.78); }
+}
+
+@keyframes start-blur-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* ---------- in-run HUD: torn plate + broken-out numerals ---------- */
+
+.hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity .18s ease-out;
+}
+
+#hud.is-rage-dim {
+  opacity: 0;
+}
+
+#hud.is-rage-dim .hint {
+  visibility: hidden;
+}
+
+/*
+ * v0.9.2 print grammar. The slab is a small label tab, not a card: it is
+ * pinned under the caption at a fixed 58–78px, and the numeral is oversized
+ * and left-aligned on it, so each extra digit escapes to the right instead
+ * of stretching the backing. Each numeral keeps three print layers —
+ * halftone under-print, hollow ghost, ink extrusion — so the misregistration
+ * itself adds the depth.
+ */
+.hud-stack {
+  position: absolute;
+  top: calc(14px + var(--safe-top));
+  left: max(12px, env(safe-area-inset-left));
+  width: clamp(132px, 35.5vw, 158px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transform: rotate(-1.2deg);
+  transform-origin: left top;
+}
+
+.hud-plate {
+  --hud-rot: 0deg;
+  --hud-accent: var(--coral);
+  position: relative;
+  color: var(--paper);
+  transform: rotate(var(--hud-rot));
+  transform-origin: left top;
+  animation: hud-slam 0.58s cubic-bezier(0.2, 1.45, 0.32, 1) both;
+}
+
+.hud-plate:nth-child(2) { animation-delay: 0.09s; }
+.hud-plate:nth-child(3) { animation-delay: 0.17s; }
+
+.hud-score-plate { --hud-rot: -0.6deg; height: 83px; z-index: 3; }
+.hud-distance-plate { --hud-rot: 0.8deg; height: 60px; }
+.hud-coin-plate { --hud-rot: -1deg; height: 68px; margin-top: 6px; --hud-accent: var(--silver); }
+
+/* The backing: a fixed-width ink tab pinned behind the caption. Fixed px,
+   not viewport width, so the type stays the only thing that grows. */
+.hud-plate-body {
+  position: absolute;
+  display: block;
+  background-color: #0a0e14;
+  background-image:
+    linear-gradient(154deg, rgb(255 255 255 / 8%), transparent 58%);
+  background-size: 100% 100%;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    calc(100% - 8px) 18%,
+    calc(100% - 2px) 34%,
+    calc(100% - 10px) 52%,
+    calc(100% - 4px) 70%,
+    calc(100% - 11px) 100%,
+    0 100%
+  );
+  filter:
+    drop-shadow(4px 5px 0 var(--hud-accent))
+    drop-shadow(0 10px 12px rgb(0 0 0 / 28%));
+  transform: rotate(var(--body-tilt, -1.1deg));
+}
+
+.hud-score-plate .hud-plate-body {
+  left: -6px;
+  right: auto;
+  top: 23px;
+  bottom: 4px;
+  width: 75px;
+  --body-tilt: -1.4deg;
+}
+
+.hud-distance-plate .hud-plate-body {
+  left: -4px;
+  right: auto;
+  top: 10px;
+  bottom: 3px;
+  width: 75px;
+  --body-tilt: 0.8deg;
+}
+
+.hud-coin-plate .hud-plate-body {
+  left: -3px;
+  right: auto;
+  top: 10px;
+  bottom: 3px;
+  width: 75px;
+  --body-tilt: -1.6deg;
+  background-image:
+    linear-gradient(154deg, rgb(255 255 255 / 7%), transparent 58%);
+  background-size: 100% 100%;
+}
+
+/* Label chips sit on the tab's lower half, never inside the number's box. */
+.hud-tag {
+  position: absolute;
+  left: 1px;
+  bottom: 3px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 2px 5px 2px 6px;
+  background: #0a0e14;
+  border-left: 2.5px solid var(--hud-accent);
+  box-shadow: 2px 2px 0 rgb(0 0 0 / 34%);
+  transform: skewX(-7deg) rotate(-1.4deg);
+  white-space: nowrap;
+}
+
+.hud-tag b {
+  font: 900 8px/1 var(--font-copy);
+  letter-spacing: 0.16em;
+  color: var(--hud-accent);
+}
+
+.hud-tag i {
+  font: 600 6.5px/1 var(--font-copy);
+  font-style: normal;
+  letter-spacing: 0.1em;
+  color: rgb(255 243 214 / 62%);
+}
+
+.hud-tag-score { bottom: 5px; }
+
+/* --- score: the loudest value, running out of the tab to the right --- */
+.hud-score-value,
+.hud-distance-value,
+.hud-coin-value {
+  position: absolute;
+  z-index: 3;
+  display: block;
+  width: max-content;
+  margin: 0;
+  font-family: var(--font-num);
+  font-weight: 400;
+  font-style: italic;
+  line-height: 0.82;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  paint-order: stroke fill;
+}
+
+.hud-score-value {
+  top: -3px;
+  left: 5px;
+  right: auto;
+  font-size: clamp(53px, 14.2vw, 62px);
+  color: #fff6e3;
+  -webkit-text-stroke: 2.8px #0a0e14;
+  text-shadow:
+    2px 3px 0 #0a0e14,
+    4px 5px 0 var(--coral),
+    6px 8px 0 #0a0e14,
+    9px 12px 13px rgb(0 0 0 / 36%);
+  transform-origin: left top;
+}
+
+.hud-score-value::before {
+  content: none;
+}
+
+/* Pseudo-hollow ghost: outline only, pulled up-left. */
+.hud-score-value::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  color: transparent;
+  -webkit-text-stroke: 2px rgb(255 91 110 / 78%);
+  text-shadow: none;
+  transform: translate(-4px, -5px);
+  opacity: 0.5;
+}
+
+/* --- distance: the same tab, a smaller voice --- */
+.hud-tag-distance b { font-size: 8px; letter-spacing: 0.14em; }
+
+.hud-distance-value {
+  top: -5px;
+  left: 3px;
+  right: auto;
+  font-size: clamp(37px, 9.7vw, 43px);
+  color: var(--paper);
+  -webkit-text-stroke: 2.4px #0a0e14;
+  text-shadow:
+    2px 2px 0 #0a0e14,
+    4px 5px 0 var(--coral),
+    6px 8px 10px rgb(0 0 0 / 34%);
+  transform-origin: left top;
+}
+
+.hud-distance-value::before {
+  content: none;
+}
+
+/* --- coins: the silver Havel coin on ink --- */
+.hud-coin-value {
+  top: -5px;
+  left: 30px;
+  right: auto;
+  font-size: clamp(37px, 9.9vw, 44px);
+  color: var(--silver-hi);
+  -webkit-text-stroke: 2.4px #0a0e14;
+  text-shadow:
+    2px 2px 0 #0a0e14,
+    4px 5px 0 var(--silver-deep),
+    6px 8px 10px rgb(0 0 0 / 34%);
+  transform-origin: left top;
+}
+
+.hud-coin-value::before {
+  content: none;
+}
+
+/* The Havel coin medal travelled into the COINS chip; it now sits beside
+   the caption instead of floating above it. */
+.coin-glyph {
+  display: block;
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  max-width: 20px;
+  max-height: 20px;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  filter: drop-shadow(2px 3px 0 rgb(0 0 0 / 36%));
+  transform: rotate(-8deg);
+}
+
+.hud-tag-coin {
+  left: 1px;
+  bottom: 3px;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 5px 2px 5px;
+}
+
+.hud-coin-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+}
+
+.hud-tag-coin b { color: var(--hud-accent); font-size: 8px; letter-spacing: 0.14em; }
+
+.hud-tag-coin i { color: rgb(207 216 224 / 62%); }
+
+.hud-runner {
+  position: absolute;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: calc(12px + var(--safe-bottom));
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 6px 8px;
+  background: #0a0e14;
+  color: var(--paper);
+  font: 700 9px/1.2 var(--font-copy);
+  letter-spacing: 0.1em;
+  transform: rotate(-1.6deg);
+  clip-path: polygon(6px 0, 100% 5%, calc(100% - 5px) 100%, 0 calc(100% - 4px));
+  filter:
+    drop-shadow(3px 4px 0 var(--coral))
+    drop-shadow(0 8px 12px rgb(0 0 0 / 30%));
+}
+
+.hud-runner b {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--paper);
+}
+
+.runner-led {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--coral);
+  box-shadow: 0 0 0 2px rgb(255 91 110 / 24%);
+}
+
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(54px + var(--safe-bottom));
+  transform: translateX(-50%) rotate(-0.7deg);
+  display: flex;
+  gap: 6px;
+  width: max-content;
+  padding: 7px 12px 7px 10px;
+  border: 2px solid var(--ink);
+  border-left: 7px solid var(--coral);
+  background: var(--paper);
+  color: var(--ink);
+  clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 30%, calc(100% - 6px) 100%, 0 100%);
+  filter: drop-shadow(4px 4px 0 rgb(18 26 34 / 90%));
+  font: 700 9px/1.2 var(--font-copy);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  animation: hint-in 0.5s 0.3s cubic-bezier(0.2, 1.2, 0.3, 1) both;
+}
+
+.hint span + span::before {
+  content: "·";
+  margin-right: 7px;
+  color: var(--coral);
+}
+
+@keyframes hud-slam {
+  0% {
+    opacity: 0;
+    transform: translateX(-30px) rotate(calc(var(--hud-rot) - 5deg)) scale(1.04);
+  }
+  58% {
+    opacity: 1;
+    transform: translateX(3px) rotate(calc(var(--hud-rot) + 1.2deg)) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) rotate(var(--hud-rot)) scale(1);
+  }
+}
+
+/* ---------- game over: torn poster ---------- */
+
+.gameover {
+  background: rgb(6 7 10 / 52%);
+  backdrop-filter: blur(8px) saturate(0.85);
+  pointer-events: none;
+  padding: calc(16px + var(--safe-top)) max(14px, env(safe-area-inset-right)) calc(18px + var(--safe-bottom)) max(14px, env(safe-area-inset-left));
+}
+
+.gameover.shown {
+  pointer-events: auto;
+  animation: veil-in 0.3s ease both;
+}
+
+.gameover-card {
+  position: relative;
+  width: min(100%, 392px);
+  max-height: calc(100dvh - 44px - var(--safe-top) - var(--safe-bottom));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 26px 22px 20px;
+  border: 3px solid var(--ink);
+  border-radius: 4px 22px 6px 16px;
+  background:
+    linear-gradient(168deg, #fff8e6 0 46%, #ffe9b8 100%);
+  color: var(--ink);
+  text-align: left;
+  box-shadow:
+    0 9px 0 #0a0e14,
+    0 30px 54px rgb(0 0 0 / 52%);
+  isolation: isolate;
+  animation: card-pop 0.55s cubic-bezier(0.18, 1.6, 0.35, 1) both;
+}
+
+/* Jagged ink-and-coral print edge across the top of the sheet. */
+.gameover-card::before {
+  content: "";
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  top: -3px;
+  z-index: 5;
+  height: 9px;
+  background: repeating-linear-gradient(90deg, var(--ink) 0 8px, var(--coral) 8px 13px);
+  clip-path: polygon(0 0, 100% 0, 100% 52%, 96% 100%, 92% 48%, 87% 92%, 82% 44%, 77% 100%, 72% 50%, 66% 96%, 60% 44%, 54% 100%, 48% 52%, 42% 94%, 36% 44%, 30% 100%, 24% 50%, 18% 92%, 12% 46%, 6% 100%, 0 54%);
+  pointer-events: none;
+}
+
+.gameover-backdrop {
+  position: absolute;
+  top: 30px;
+  right: 4px;
+  z-index: -1;
+  font-family: var(--font-display);
+  font-size: 74px;
+  line-height: 0.74;
+  letter-spacing: -0.02em;
+  text-align: right;
+  color: rgb(18 26 34 / 6%);
+  -webkit-text-stroke: 2px rgb(18 26 34 / 10%);
+  transform: rotate(-8deg);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.gameover-tape {
+  position: absolute;
+  z-index: 1;
+  width: 96px;
+  height: 26px;
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0%) 0 6px, rgb(255 255 255 / 22%) 6px 9px),
+    var(--yellow);
+  opacity: 0.82;
+  box-shadow: 0 2px 5px rgb(0 0 0 / 18%);
+  pointer-events: none;
+}
+
+.gameover-tape-a {
+  top: 20px;
+  left: -36px;
+  transform: rotate(-33deg);
+}
+
+.gameover-tape-b {
+  top: 9px;
+  right: -30px;
+  width: 84px;
+  transform: rotate(29deg);
+}
+
+.gameover-stamp {
+  position: absolute;
+  top: 20px;
+  right: 12px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 62px;
+  height: 62px;
+  border: 3px double rgb(255 91 110 / 88%);
+  border-radius: 50%;
+  color: rgb(255 91 110 / 92%);
+  transform: rotate(11deg);
+  opacity: 0.92;
+  pointer-events: none;
+}
+
+.gameover-stamp b {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.06em;
+}
+
+.gameover-stamp i {
+  font: 700 8px/1.1 var(--font-copy);
+  font-style: normal;
+  letter-spacing: 0.12em;
+}
+
+.gameover-halftone {
+  display: none;
+}
+
+.gameover-kicker {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-right: 66px;
+  font: 800 9px/1.2 var(--font-copy);
+  letter-spacing: 0.24em;
+  color: var(--ink);
+}
+
+.gameover-kicker i {
+  display: block;
+  width: 22px;
+  height: 6px;
+  background: var(--coral);
+  transform: skewX(-18deg);
+}
+
+.gameover-title {
+  position: relative;
+  z-index: 2;
+  margin-top: 5px;
+  padding-right: 52px;
+  font-family: var(--font-cn, "ZCOOL KuaiLe"), "PingFang SC", sans-serif;
+  font-size: clamp(22px, 6.4vw, 28px);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  transform: rotate(-1deg);
+  transform-origin: left center;
+}
+
+.gameover-score {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin: 14px -6px 18px -22px;
+  padding: 12px 10px 10px 22px;
+}
+
+/* The ink band is only a partial bed: the number breaks above it. */
+.gameover-score::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 46px;
+  top: 24px;
+  bottom: 2px;
+  z-index: -1;
+  background-color: #0a0e14;
+  background-image:
+    linear-gradient(150deg, rgb(255 255 255 / 8%), transparent 60%);
+  background-size: 100% 100%;
+  clip-path: polygon(0 4%, 100% 0, calc(100% - 12px) 36%, 100% 68%, calc(100% - 8px) 100%, 0 94%);
+  transform: rotate(-1.4deg);
+  filter: drop-shadow(4px 5px 0 var(--coral));
+}
+
+.gameover-score-cap {
+  align-self: flex-start;
+  margin: 16px 6px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  color: var(--paper);
+  transform: rotate(-2deg);
+}
+
+.gameover-score-cap i {
+  font: 700 8px/1.3 var(--font-copy);
+  font-style: normal;
+  letter-spacing: 0.12em;
+  color: rgb(255 243 214 / 62%);
+}
+
+.gameover-score strong {
+  position: relative;
+  z-index: 2;
+  display: block;
+  min-width: 0;
+  font-family: var(--font-num);
+  font-size: clamp(48px, 16vw, 82px);
+  font-weight: 400;
+  font-style: italic;
+  line-height: 0.8;
+  letter-spacing: -0.02em;
+  color: var(--yellow);
+  -webkit-text-stroke: 4px #0a0e14;
+  paint-order: stroke fill;
+  text-shadow:
+    4px 5px 0 var(--coral),
+    7px 9px 0 #0a0e14,
+    10px 13px 18px rgb(0 0 0 / 32%);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  transform: rotate(-2.4deg);
+  transform-origin: left bottom;
+}
+
+.gameover-score strong::before {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  color: transparent;
+  -webkit-text-stroke: 2px rgb(255 243 214 / 82%);
+  text-shadow: none;
+  transform: translate(-6px, -7px);
+  opacity: 0.42;
+}
+
+.gameover-score-unit {
+  align-self: flex-end;
+  margin: 0 0 4px 2px;
+  font-family: var(--font-cn, "ZCOOL KuaiLe"), "PingFang SC", sans-serif;
+  font-size: 15px;
+  color: rgb(247 239 223 / 78%);
+  text-shadow: 1px 1px 0 #0a0e14;
+  transform: rotate(-3deg);
+}
+
+/* A quiet print mark anchors the empty tail of the ink band. */
+.gameover-score::after {
+  content: "NO. 001";
+  position: absolute;
+  right: 58px;
+  bottom: 9px;
+  z-index: 1;
+  font: 800 8px/1 var(--font-copy);
+  letter-spacing: 0.22em;
+  color: rgb(255 243 214 / 50%);
+}
+
+.gameover-stats {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 2px 0 16px;
+}
+
+.manifest-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 10px 8px 7px;
+  border: 2px solid var(--ink);
+  border-left: 6px solid var(--coral);
+  background: rgb(255 255 255 / 42%);
+  box-shadow: 3px 3px 0 rgb(18 26 34 / 16%);
+  transform: rotate(-0.5deg);
+}
+
+.manifest-row + .manifest-row {
+  border-top: 2px solid var(--ink);
+  transform: rotate(0.4deg);
+}
+
+.manifest-row span {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  font: 600 11px/1.2 var(--font-copy);
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.manifest-row span em {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-style: normal;
+  line-height: 1;
+  color: var(--coral);
+}
+
+.manifest-row span i {
+  margin-left: 0;
+  font-style: normal;
+  font-family: var(--font-copy);
+  font-weight: 800;
+  font-size: 7px;
+  letter-spacing: 0.18em;
+  color: #8b8577;
+}
+
+.manifest-row b {
+  font-family: var(--font-num);
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.manifest-best {
+  margin: 2px -2px 0;
+  border-left-color: var(--ink);
+  background: var(--yellow);
+  box-shadow: 3px 4px 0 var(--ink);
+  transform: rotate(-1.1deg) !important;
+}
+
+.manifest-best span,
+.manifest-best span i {
+  color: var(--ink);
+}
+
+.manifest-best span em {
+  color: var(--ink);
+}
+
+.manifest-best b {
+  color: var(--ink);
+  text-shadow: 1px 2px 0 rgb(255 255 255 / 42%);
+}
+
+.gameover-actions {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.retry {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 12px 11px 18px;
+  border: 3px solid var(--ink);
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(112deg, transparent 0 12px, rgb(255 255 255 / 18%) 12px 18px),
+    var(--yellow);
+  color: var(--ink);
+  font-family: var(--font-cn, "ZCOOL KuaiLe"), "PingFang SC", sans-serif;
+  font-size: clamp(19px, 5.4vw, 23px);
+  letter-spacing: 0.08em;
+  text-align: left;
+  cursor: pointer;
+  box-shadow:
+    0 6px 0 var(--ink),
+    6px 7px 0 var(--coral);
+  transform: rotate(-1.2deg);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.retry span {
+  display: block;
+  transform: translateY(-1px);
+}
+
+.retry i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--yellow);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-style: normal;
+  line-height: 1;
+}
+
+.to-lobby {
+  appearance: none;
+  align-self: center;
+  width: auto;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 0;
+  border-bottom: 2px dashed rgb(18 26 34 / 38%);
+  border-radius: 0;
+  background: transparent;
+  color: #5b5a52;
+  font-family: var(--font-copy);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  cursor: pointer;
+  transition: transform 0.12s ease, color 0.16s ease, background 0.16s ease;
+}
+
+.to-lobby:hover {
+  color: var(--ink);
+  background: rgb(255 211 78 / 40%);
+}
+
+.to-lobby:active {
+  transform: translateY(2px) scale(0.99);
+}
+
+.to-lobby:focus-visible {
+  outline: 3px solid var(--coral);
+  outline-offset: 2px;
+}
+
+.retry:focus-visible {
+  outline: 3px solid var(--paper);
+  outline-offset: 3px;
+}
+
+.retry:hover {
+  animation: button-wiggle 0.4s ease;
+}
+
+.retry:active {
+  transform: translateY(4px) scale(0.98);
+  box-shadow: 0 2px 0 var(--ink), 3px 3px 0 var(--coral);
+}
+
+/* Shared HUD geometry: the breakout stays clear of the right edge. */
+.hud-stack { max-width: calc(100vw - 20px); }
+.hint { max-width: calc(100vw - 32px); flex-wrap: wrap; justify-content: center; white-space: normal; font-size: 10px; line-height: 1.4; }
+.hint span { white-space: nowrap; }
+.start-tap { font-family: inherit; cursor: pointer; }
+.start-tap:focus-visible { outline: 3px solid var(--yellow); outline-offset: 6px; }
+
+@media (max-width: 360px) {
+  /* The numerals shrink only with the clamp floor; the fixed-width tabs stay
+     put, so small phones keep the same breakout composition. */
+  .hud-tag b { font-size: 8px; letter-spacing: 0.14em; }
+  .hud-tag i { font-size: 8px; letter-spacing: 0.1em; }
+  .gameover-card { padding: 22px 16px 16px; }
+  .gameover-stamp { width: 52px; height: 52px; top: 17px; right: 9px; }
+  .gameover-score { margin-left: -18px; }
+  .manifest-row b { font-size: 19px; }
+}
+
+@media (max-height: 640px) {
+  .gameover-card { padding-top: 18px; padding-bottom: 14px; }
+  .gameover-backdrop { font-size: 58px; top: 18px; }
+  .gameover-stamp { width: 50px; height: 50px; top: 12px; }
+  .gameover-title { font-size: 21px; }
+  .gameover-score { margin-top: 8px; margin-bottom: 12px; padding-top: 8px; }
+  .gameover-score strong { font-size: 52px; }
+  .gameover-score::before { top: 18px; }
+  .gameover-stats { gap: 4px; margin-bottom: 10px; }
+  .manifest-row { padding: 5px 8px 6px 6px; }
+  .manifest-row b { font-size: 18px; }
+  .retry { min-height: 46px; padding-top: 6px; padding-bottom: 7px; }
+}
+
+@media (max-height: 500px) {
+  .gameover-score strong { font-size: 44px; }
+}
+
+:root.reduce-motion #ui *, :root.reduce-motion #ui *::before, :root.reduce-motion #ui *::after {
+  animation-duration: 0.001ms !important;
+  animation-delay: 0ms !important;
+  transition-duration: 0.001ms !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #ui *, #ui *::before, #ui *::after { animation-duration: 0.001ms !important; animation-delay: 0ms !important; transition-duration: 0.001ms !important; }
+}
+
+/* ==========================================================================
+   v0.9.3 — result collage: icon bubbles, staggered labels and torn actions
+   ========================================================================== */
+
+.gameover-graffiti {
+  position: absolute;
+  top: 68px;
+  right: 3px;
+  z-index: 1;
+  width: 154px;
+  height: 112px;
+  color: var(--coral);
+  opacity: 0.38;
+  transform: rotate(7deg);
+  pointer-events: none;
+}
+
+.gameover-title::after {
+  content: "";
+  position: absolute;
+  left: 1px;
+  bottom: -6px;
+  z-index: -1;
+  width: 116px;
+  height: 7px;
+  background: var(--coral);
+  clip-path: polygon(0 28%, 88% 0, 100% 52%, 91% 66%, 100% 100%, 4% 72%);
+  transform: rotate(-2deg);
+  opacity: 0.78;
+  pointer-events: none;
+}
+
+.gameover-stamp::before {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  z-index: -1;
+  background: rgb(255 91 110 / 16%);
+  clip-path: polygon(50% 0, 59% 17%, 75% 5%, 77% 24%, 98% 22%, 85% 40%, 100% 52%, 81% 59%, 93% 78%, 72% 76%, 69% 99%, 53% 82%, 39% 100%, 35% 80%, 13% 91%, 20% 68%, 0 61%, 18% 48%, 3% 31%, 25% 31%, 23% 9%, 42% 20%);
+  pointer-events: none;
+}
+
+.gameover-score-cap {
+  min-width: 58px;
+}
+
+.gameover-score-icon {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  margin: 0 0 3px -2px;
+  color: var(--yellow);
+  transform: rotate(-9deg);
+}
+
+.gameover-score-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.gameover-stats {
+  gap: 5px;
+  margin-top: 0;
+}
+
+.manifest-row {
+  isolation: isolate;
+  min-height: 49px;
+  padding: 7px 8px 8px 16px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: rotate(-0.9deg);
+}
+
+.manifest-row::before {
+  content: "";
+  position: absolute;
+  inset: 3px 0 1px 12px;
+  z-index: -1;
+  background: rgb(255 255 255 / 66%);
+  clip-path: polygon(0 9%, 12% 2%, 26% 7%, 41% 0, 58% 6%, 76% 1%, 100% 10%, 98% 46%, 100% 81%, 88% 94%, 69% 89%, 51% 100%, 34% 91%, 15% 98%, 0 88%, 2% 52%);
+  filter: drop-shadow(3px 3px 0 rgb(18 26 34 / 22%));
+  pointer-events: none;
+}
+
+.manifest-row + .manifest-row {
+  border: 0;
+  transform: rotate(0.65deg) translateX(3px);
+}
+
+.manifest-row.manifest-best {
+  margin: 1px -2px 0 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: rotate(-1.25deg) translateX(-2px) !important;
+}
+
+.manifest-best::before {
+  background: var(--yellow);
+  filter: drop-shadow(3px 4px 0 var(--ink));
+}
+
+.manifest-row span {
+  position: relative;
+  z-index: 2;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.manifest-row span em.manifest-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  margin: -5px 0 -4px -12px;
+  border: 2px solid var(--ink);
+  border-radius: 48% 52% 44% 56% / 54% 45% 55% 46%;
+  background: var(--coral);
+  color: var(--paper);
+  box-shadow: 2px 3px 0 var(--ink);
+  transform: rotate(-8deg);
+}
+
+.manifest-row:nth-child(2) span em.manifest-icon {
+  border-radius: 55% 45% 52% 48% / 43% 57% 46% 54%;
+  transform: rotate(7deg);
+}
+
+.manifest-best span em.manifest-icon {
+  background: var(--ink);
+  color: var(--yellow);
+}
+
+.manifest-icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+.manifest-row span i {
+  font-size: 8px;
+}
+
+.manifest-row b {
+  position: relative;
+  z-index: 2;
+  font-size: 25px;
+  text-shadow: 2px 2px 0 var(--paper), 3px 3px 0 rgb(255 91 110 / 28%);
+  transform: translate(2px, -2px) rotate(1.2deg);
+}
+
+.manifest-best b {
+  font-size: 27px;
+  text-shadow: 2px 2px 0 rgb(255 255 255 / 46%);
+}
+
+.retry {
+  position: relative;
+  isolation: isolate;
+  min-height: 58px;
+  padding: 10px 13px 11px 15px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: rotate(-1.4deg);
+}
+
+.retry::before,
+.retry::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  clip-path: polygon(0 10%, 16% 3%, 32% 8%, 49% 0, 66% 7%, 83% 2%, 100% 15%, 96% 45%, 100% 72%, 92% 100%, 72% 91%, 55% 98%, 38% 90%, 18% 97%, 0 86%, 3% 51%);
+}
+
+.retry::before {
+  inset: 0;
+  z-index: -2;
+  background: var(--ink);
+  filter: drop-shadow(5px 5px 0 var(--coral));
+}
+
+.retry::after {
+  inset: 4px 5px 6px 4px;
+  z-index: -1;
+  background:
+    repeating-linear-gradient(112deg, transparent 0 12px, rgb(255 255 255 / 18%) 12px 18px),
+    var(--yellow);
+}
+
+.retry span {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 auto;
+  font-size: 23px;
+  text-align: left;
+  text-shadow: 2px 2px 0 rgb(255 255 255 / 40%);
+  transform: translateY(-1px) rotate(0.8deg);
+}
+
+.retry i {
+  position: relative;
+  z-index: 2;
+}
+
+.retry i.action-icon {
+  width: 38px;
+  height: 38px;
+  border: 2px solid var(--ink);
+  border-radius: 45% 55% 50% 50% / 56% 44% 56% 44%;
+  background: var(--ink);
+  color: var(--yellow);
+  box-shadow: 2px 3px 0 var(--coral);
+  transform: rotate(-8deg);
+}
+
+.retry i.action-icon svg {
+  width: 23px;
+  height: 23px;
+}
+
+.retry i.action-go {
+  width: 29px;
+  height: 36px;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 30px;
+  text-shadow: 2px 2px 0 rgb(255 255 255 / 40%);
+  box-shadow: none;
+  transform: rotate(-8deg);
+}
+
+.retry:hover {
+  background: transparent;
+  box-shadow: none;
+}
+
+.retry:active {
+  box-shadow: none;
+  transform: translateY(3px) rotate(-0.4deg) scale(0.985);
+}
+
+.to-lobby {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 48% 52% 45% 55% / 22% 27% 23% 25%;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  box-shadow: 3px 3px 0 var(--coral);
+  transform: rotate(1deg);
+}
+
+.to-lobby .action-icon {
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  color: var(--coral);
+}
+
+.to-lobby .action-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.to-lobby:hover {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.to-lobby:active {
+  transform: translateY(2px) rotate(0deg) scale(0.99);
+  box-shadow: 1px 1px 0 var(--coral);
+}
+
+/* Long totals stay on one printed line instead of pushing the unit off-ink. */
+.gameover-score strong[data-size="long"] {
+  font-size: clamp(30px, 9.6vw, 46px);
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+.gameover-score strong[data-size="xl"] {
+  font-size: clamp(23px, 7.2vw, 34px);
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+@media (max-width: 360px) {
+  .gameover-graffiti { width: 128px; top: 58px; }
+  .manifest-row { min-height: 45px; padding-left: 13px; }
+  .manifest-row span { gap: 6px; font-size: 11px; }
+  .manifest-row span em.manifest-icon { width: 31px; height: 31px; margin-left: -10px; }
+  .manifest-icon svg { width: 19px; height: 19px; }
+  .manifest-row b { font-size: 22px; }
+  .manifest-best b { font-size: 23px; }
+  .retry span { font-size: 21px; }
+}
+
+@media (max-height: 640px) {
+  .gameover-graffiti { top: 51px; width: 120px; height: 90px; }
+  .gameover-stats { gap: 3px; }
+  .manifest-row { min-height: 42px; padding-top: 5px; padding-bottom: 5px; }
+  .manifest-row span em.manifest-icon { width: 29px; height: 29px; margin-top: -4px; margin-bottom: -3px; }
+  .manifest-icon svg { width: 18px; height: 18px; }
+  .manifest-row b { font-size: 20px; }
+  .manifest-best b { font-size: 21px; }
+  .retry { min-height: 50px; padding-top: 7px; padding-bottom: 8px; }
+  .retry i.action-icon { width: 32px; height: 32px; }
+  .retry i.action-icon svg { width: 20px; height: 20px; }
+  .to-lobby { min-height: 44px; padding-top: 6px; padding-bottom: 6px; }
+}
+
+/* ==========================================================================
+   v0.10.0 — run control: pause key + mirrored coin tab, held-run poster
+   ========================================================================== */
+
+.hud-side {
+  position: absolute;
+  top: calc(14px + var(--safe-top));
+  right: max(10px, env(safe-area-inset-right));
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 11px;
+  pointer-events: none;
+  transform: rotate(0.6deg);
+  transform-origin: right top;
+}
+
+.pause-button {
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--paper);
+  clip-path: polygon(9% 0, 91% 5%, 100% 22%, 94% 91%, 76% 100%, 8% 94%, 0 68%, 4% 16%);
+  filter:
+    drop-shadow(4px 5px 0 var(--coral))
+    drop-shadow(0 8px 12px rgb(0 0 0 / 30%));
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.16s ease, color 0.16s ease;
+}
+
+.pause-button::before {
+  content: none;
+}
+
+.pause-button svg {
+  width: 22px;
+  height: 22px;
+  transform: rotate(-2deg);
+}
+
+.pause-button:hover {
+  background: var(--coral);
+  color: var(--paper);
+}
+
+.pause-button:active {
+  transform: translateY(3px) scale(0.96);
+}
+
+.pause-button:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 4px;
+}
+
+/* The coin tab moves under the pause key and breaks out to the left. */
+#hud .hud-side .hud-coin-plate {
+  width: 138px;
+  height: 68px;
+  margin: 0;
+  pointer-events: none;
+  --hud-rot: -0.8deg;
+  animation-delay: 0.14s;
+}
+
+.hud-side .hud-coin-plate .hud-plate-body {
+  left: auto;
+  right: 0;
+  top: 8px;
+  bottom: 3px;
+  width: 75px;
+  --body-tilt: 1.5deg;
+  filter:
+    drop-shadow(-4px 5px 0 var(--silver))
+    drop-shadow(0 10px 12px rgb(0 0 0 / 28%));
+}
+
+.hud-side .hud-coin-plate .hud-coin-value {
+  left: auto;
+  right: 30px;
+  text-align: right;
+  transform-origin: right top;
+}
+
+.hud-side .hud-coin-plate .hud-coin-value::before {
+  transform: translate(-5px, 6px);
+}
+
+.hud-side .hud-coin-plate .hud-tag-coin {
+  left: auto;
+  right: 0;
+  bottom: 3px;
+  align-items: center;
+  border-left: 0;
+  border-right: 2.5px solid var(--silver);
+  transform: skewX(7deg) rotate(1.4deg);
+}
+
+.hud-side .hud-coin-plate .hud-coin-copy {
+  align-items: flex-end;
+}
+
+/* ---- held-run poster ---- */
+
+.pause-overlay {
+  z-index: 7;
+  gap: 0;
+  background:
+    radial-gradient(circle at 50% 42%, rgb(255 91 110 / 18%), transparent 48%),
+    rgb(5 7 10 / 66%);
+  backdrop-filter: blur(9px) saturate(0.72);
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.pause-overlay.shown {
+  opacity: 1;
+  animation: veil-in 0.24s ease both;
+}
+
+.pause-card {
+  position: relative;
+  isolation: isolate;
+  width: min(calc(100vw - 38px), 356px);
+  padding: 28px 22px 20px;
+  color: var(--ink);
+  transform: rotate(-1.1deg);
+}
+
+.pause-card::before,
+.pause-card::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+.pause-card::before {
+  inset: 0;
+  z-index: -2;
+  background: var(--ink);
+  clip-path: polygon(2% 3%, 13% 0, 27% 4%, 42% 1%, 58% 5%, 73% 0, 87% 4%, 100% 7%, 97% 28%, 100% 47%, 97% 66%, 100% 91%, 86% 97%, 70% 93%, 54% 100%, 38% 96%, 22% 99%, 4% 94%, 0 72%, 3% 52%, 0 31%);
+  filter: drop-shadow(7px 8px 0 var(--coral));
+}
+
+.pause-card::after {
+  inset: 5px 5px 8px;
+  z-index: -1;
+  background: var(--paper);
+  clip-path: polygon(1% 4%, 15% 0, 31% 3%, 48% 1%, 64% 5%, 80% 0, 98% 5%, 100% 24%, 97% 43%, 100% 64%, 97% 87%, 82% 98%, 65% 94%, 49% 100%, 32% 96%, 16% 99%, 2% 93%, 0 71%, 3% 49%, 0 27%);
+}
+
+.pause-tape {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  z-index: 3;
+  width: 102px;
+  height: 25px;
+  background: rgb(255 211 78 / 82%);
+  clip-path: polygon(0 8%, 7% 0, 94% 4%, 100% 21%, 96% 100%, 4% 94%);
+  transform: translateX(-50%) rotate(3deg);
+  box-shadow: 0 2px 0 rgb(18 26 34 / 18%);
+}
+
+.pause-stamp {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 3px solid var(--coral);
+  border-radius: 50%;
+  color: var(--coral);
+  font: 900 10px/1 var(--font-copy);
+  letter-spacing: 0.06em;
+  transform: rotate(11deg);
+  opacity: 0.86;
+}
+
+.pause-stamp::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px dashed currentColor;
+  border-radius: 50%;
+}
+
+.pause-kicker {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+  color: rgb(18 26 34 / 64%);
+  font: 900 9px/1 var(--font-copy);
+  letter-spacing: 0.18em;
+}
+
+.pause-kicker i {
+  width: 25px;
+  height: 5px;
+  background: var(--coral);
+  transform: skewX(-28deg);
+}
+
+.pause-title {
+  position: relative;
+  z-index: 2;
+  margin-left: -7px;
+  padding-right: 45px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(37px, 10.6vw, 49px);
+  font-style: italic;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-shadow:
+    2px 2px 0 var(--paper),
+    4px 4px 0 var(--coral);
+  transform: rotate(-1deg);
+}
+
+.pause-title::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  bottom: -8px;
+  z-index: -1;
+  width: 132px;
+  height: 8px;
+  background: var(--yellow);
+  clip-path: polygon(0 18%, 91% 0, 100% 56%, 93% 72%, 100% 100%, 2% 76%);
+  transform: rotate(-2deg);
+}
+
+.pause-note {
+  position: relative;
+  z-index: 2;
+  margin: 18px 0 16px;
+  color: rgb(18 26 34 / 72%);
+  font: 700 11px/1.5 var(--font-copy);
+  letter-spacing: 0.05em;
+}
+
+.pause-actions {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 9px;
+}
+
+.pause-actions button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 8px 13px;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-align: left;
+}
+
+.pause-actions button > i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  font-style: normal;
+}
+
+.pause-actions button svg {
+  width: 22px;
+  height: 22px;
+}
+
+.pause-actions button:focus-visible {
+  outline: 3px solid var(--coral);
+  outline-offset: 3px;
+}
+
+.pause-primary {
+  isolation: isolate;
+  color: var(--ink) !important;
+  font-size: 22px;
+  transform: rotate(-0.8deg);
+}
+
+.pause-primary::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: var(--ink);
+  clip-path: polygon(0 12%, 14% 3%, 31% 8%, 48% 0, 67% 7%, 84% 1%, 100% 13%, 97% 44%, 100% 81%, 91% 100%, 72% 92%, 54% 99%, 35% 91%, 17% 98%, 0 87%);
+}
+
+.pause-primary::after {
+  content: "";
+  position: absolute;
+  inset: 4px 5px 6px 4px;
+  z-index: -1;
+  background:
+    repeating-linear-gradient(112deg, transparent 0 13px, rgb(255 255 255 / 20%) 13px 19px),
+    var(--yellow);
+  clip-path: inherit;
+}
+
+.pause-primary b {
+  margin-left: auto;
+  font-size: 29px;
+  line-height: 1;
+  transform: rotate(-8deg);
+}
+
+.pause-secondary {
+  border: 2px solid var(--ink) !important;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 3px 4px 0 var(--coral);
+  font-size: 15px;
+  transform: rotate(0.6deg);
+}
+
+.pause-secondary i {
+  color: var(--coral);
+}
+
+.pause-lobby {
+  justify-content: center;
+  min-height: 44px !important;
+  background: transparent;
+  color: rgb(18 26 34 / 72%);
+  font-size: 12px;
+  box-shadow: none;
+}
+
+.pause-lobby i {
+  width: 22px !important;
+  height: 22px !important;
+  color: var(--ink);
+}
+
+.pause-lobby svg {
+  width: 18px;
+  height: 18px;
+}
+
+.pause-actions button:hover {
+  filter: brightness(1.03) saturate(1.05);
+}
+
+.pause-actions button:active {
+  transform: translateY(3px) scale(0.985);
+}
+
+/* Three-beat re-entry uses the same poster, but never leaves a live control
+   underneath the countdown. */
+.pause-overlay.counting .pause-card {
+  display: none;
+}
+
+.pause-countdown {
+  position: relative;
+  display: none;
+  place-items: center;
+  width: min(78vw, 270px);
+  min-height: 318px;
+  color: var(--paper);
+  outline: none;
+}
+
+.pause-overlay.counting .pause-countdown {
+  display: grid;
+}
+
+.pause-countdown span {
+  font: 900 10px/1 var(--font-copy);
+  letter-spacing: 0.22em;
+  color: var(--yellow);
+}
+
+.pause-countdown strong {
+  display: block;
+  color: #fff6e3;
+  font: 400 clamp(128px, 43vw, 178px)/0.9 var(--font-num);
+  font-style: italic;
+  -webkit-text-stroke: 4px var(--ink);
+  text-shadow:
+    5px 6px 0 var(--ink),
+    10px 12px 0 var(--coral);
+}
+
+.pause-countdown strong.beat {
+  animation: pause-count 0.72s cubic-bezier(0.2, 1.35, 0.32, 1) both;
+}
+
+.pause-countdown i {
+  color: rgb(255 243 214 / 78%);
+  font: 700 11px/1.2 var(--font-copy);
+  font-style: normal;
+  letter-spacing: 0.14em;
+}
+
+@keyframes pause-count {
+  0% { opacity: 0; transform: scale(1.42) rotate(-5deg); }
+  55% { opacity: 1; transform: scale(0.94) rotate(1deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+@media (max-width: 360px) {
+  .hud-side { gap: 10px; }
+  .pause-button { width: 46px; height: 46px; }
+  #hud .hud-side .hud-coin-plate { width: 126px; }
+  .hud-stack { width: 128px; }
+  .hud-side .hud-coin-plate .hud-coin-value { right: 26px; }
+  .pause-card { width: calc(100vw - 30px); padding: 25px 17px 15px; }
+  .pause-title { font-size: 36px; }
+  .pause-stamp { width: 45px; height: 45px; }
+  .pause-actions button { min-height: 46px; }
+  .pause-primary { font-size: 20px; }
+  .pause-countdown { min-height: 260px; }
+}
+
+@media (max-height: 640px) {
+  .pause-card { padding-top: 21px; padding-bottom: 11px; }
+  .pause-title { margin-top: 3px; font-size: 34px; }
+  .pause-note { margin-top: 12px; margin-bottom: 10px; }
+  .pause-actions { gap: 7px; }
+  .pause-actions button { min-height: 44px; }
+  .pause-primary { min-height: 48px !important; }
+  .pause-countdown { min-height: 235px; }
+  .pause-countdown strong { font-size: 116px; }
+}
+
+/* Threat duration uses the simulation clock, including the existing pause gate. */
+.pursuit-badge{position:absolute;top:calc(env(safe-area-inset-top,0px) + 64px);left:50%;transform:translateX(-50%) rotate(-2deg);white-space:nowrap;background:#ef7939;color:#fff6d8;border:2px solid #251c21;border-radius:5px;padding:5px 12px;font:800 13px/1.2 system-ui;box-shadow:3px 3px 0 #251c21;pointer-events:none}
+.pursuit-badge[hidden]{display:none}

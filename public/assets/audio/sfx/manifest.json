@@ -1,0 +1,331 @@
+{
+  "coin": {
+    "file": "coin.mp3",
+    "duration": 0.28,
+    "rms_db": -13.5,
+    "peak_db": -1.3,
+    "bytes": 6836
+  },
+  "coin_sparkle": {
+    "file": "coin_sparkle.mp3",
+    "duration": 0.38,
+    "rms_db": -14.2,
+    "peak_db": -1.5,
+    "bytes": 8926
+  },
+  "lane_swipe": {
+    "file": "lane_swipe.mp3",
+    "duration": 0.14,
+    "rms_db": -13.3,
+    "peak_db": -2.2,
+    "bytes": 4224
+  },
+  "jump": {
+    "file": "jump.mp3",
+    "duration": 0.24,
+    "rms_db": -13.9,
+    "peak_db": -1.5,
+    "bytes": 6314
+  },
+  "double_jump": {
+    "file": "double_jump.mp3",
+    "duration": 0.26,
+    "rms_db": -11.7,
+    "peak_db": -1.4,
+    "bytes": 6314
+  },
+  "slide": {
+    "file": "slide.mp3",
+    "duration": 0.3,
+    "rms_db": -15.1,
+    "peak_db": -1.7,
+    "bytes": 7359
+  },
+  "fast_drop": {
+    "file": "fast_drop.mp3",
+    "duration": 0.28,
+    "rms_db": -10.1,
+    "peak_db": -0.9,
+    "bytes": 6836
+  },
+  "near_miss": {
+    "file": "near_miss.mp3",
+    "duration": 0.28,
+    "rms_db": -13.7,
+    "peak_db": -1.1,
+    "bytes": 6836
+  },
+  "stumble": {
+    "file": "stumble.mp3",
+    "duration": 0.34,
+    "rms_db": -13.0,
+    "peak_db": -1.1,
+    "bytes": 8404
+  },
+  "crash": {
+    "file": "crash.mp3",
+    "duration": 0.62,
+    "rms_db": -11.3,
+    "peak_db": -0.7,
+    "bytes": 13628
+  },
+  "chaser_alert": {
+    "file": "chaser_alert.mp3",
+    "duration": 0.32,
+    "rms_db": -13.2,
+    "peak_db": -2.2,
+    "bytes": 7881
+  },
+  "collapse_warn": {
+    "file": "collapse_warn.mp3",
+    "duration": 0.42,
+    "rms_db": -12.2,
+    "peak_db": -1.9,
+    "bytes": 9971
+  },
+  "collapse_crash": {
+    "file": "collapse_crash.mp3",
+    "duration": 0.72,
+    "rms_db": -12.2,
+    "peak_db": -0.9,
+    "bytes": 15718
+  },
+  "capture": {
+    "file": "capture.mp3",
+    "duration": 0.78,
+    "rms_db": -12.8,
+    "peak_db": -1.1,
+    "bytes": 16763
+  },
+  "gadget_pickup": {
+    "file": "gadget_pickup.mp3",
+    "duration": 0.32,
+    "rms_db": -14.5,
+    "peak_db": -1.3,
+    "bytes": 7881
+  },
+  "gadget_use": {
+    "file": "gadget_use.mp3",
+    "duration": 0.18,
+    "rms_db": -14.1,
+    "peak_db": -1.5,
+    "bytes": 4747
+  },
+  "ice_cast": {
+    "file": "ice_cast.mp3",
+    "duration": 0.58,
+    "rms_db": -13.7,
+    "peak_db": -1.1,
+    "bytes": 13106
+  },
+  "fire_cast": {
+    "file": "fire_cast.mp3",
+    "duration": 0.56,
+    "rms_db": -11.5,
+    "peak_db": -0.9,
+    "bytes": 12583
+  },
+  "goo_cast": {
+    "file": "goo_cast.mp3",
+    "duration": 0.48,
+    "rms_db": -12.8,
+    "peak_db": -1.1,
+    "bytes": 11016
+  },
+  "ult_ready": {
+    "file": "ult_ready.mp3",
+    "duration": 0.58,
+    "rms_db": -13.5,
+    "peak_db": -1.1,
+    "bytes": 13106
+  },
+  "ult_launch": {
+    "file": "ult_launch.mp3",
+    "duration": 0.55,
+    "rms_db": -12.7,
+    "peak_db": -0.9,
+    "bytes": 12583
+  },
+  "stim": {
+    "file": "stim.mp3",
+    "duration": 0.52,
+    "rms_db": -10.6,
+    "peak_db": -1.1,
+    "bytes": 11538
+  },
+  "gold_rose": {
+    "file": "gold_rose.mp3",
+    "duration": 0.82,
+    "rms_db": -11.7,
+    "peak_db": -0.9,
+    "bytes": 17808
+  },
+  "luna_toy": {
+    "file": "luna_toy.mp3",
+    "duration": 0.34,
+    "rms_db": -11.2,
+    "peak_db": -1.4,
+    "bytes": 8404
+  },
+  "med_drone": {
+    "file": "med_drone.mp3",
+    "duration": 0.44,
+    "rms_db": -13.6,
+    "peak_db": -1.3,
+    "bytes": 9971
+  },
+  "shield_block": {
+    "file": "shield_block.mp3",
+    "duration": 0.3,
+    "rms_db": -13.5,
+    "peak_db": -1.1,
+    "bytes": 7359
+  },
+  "safe_open_small": {
+    "file": "safe_open_small.mp3",
+    "duration": 0.48,
+    "rms_db": -14.6,
+    "peak_db": -0.9,
+    "bytes": 11016
+  },
+  "safe_open_large": {
+    "file": "safe_open_large.mp3",
+    "duration": 0.82,
+    "rms_db": -14.2,
+    "peak_db": -0.9,
+    "bytes": 17808
+  },
+  "collectible_rare": {
+    "file": "collectible_rare.mp3",
+    "duration": 0.58,
+    "rms_db": -14.6,
+    "peak_db": -1.1,
+    "bytes": 13106
+  },
+  "warning": {
+    "file": "warning.mp3",
+    "duration": 0.26,
+    "rms_db": -9.8,
+    "peak_db": -1.7,
+    "bytes": 6314
+  },
+  "spike_launch": {
+    "file": "spike_launch.mp3",
+    "duration": 0.26,
+    "rms_db": -14.3,
+    "peak_db": -1.3,
+    "bytes": 6314
+  },
+  "emp_hit": {
+    "file": "emp_hit.mp3",
+    "duration": 0.44,
+    "rms_db": -15.6,
+    "peak_db": -1.1,
+    "bytes": 9971
+  },
+  "rage_tick": {
+    "file": "rage_tick.mp3",
+    "duration": 0.16,
+    "rms_db": -14.2,
+    "peak_db": -1.3,
+    "bytes": 4747
+  },
+  "rage_trigger": {
+    "file": "rage_trigger.mp3",
+    "duration": 1.45,
+    "rms_db": -11.5,
+    "peak_db": -0.5,
+    "bytes": 30347
+  },
+  "rage_exit": {
+    "file": "rage_exit.mp3",
+    "duration": 0.28,
+    "rms_db": -13.6,
+    "peak_db": -1.5,
+    "bytes": 6836
+  },
+  "ui_click": {
+    "file": "ui_click.mp3",
+    "duration": 0.075,
+    "rms_db": -17.5,
+    "peak_db": -2.4,
+    "bytes": 2657
+  },
+  "ui_hover": {
+    "file": "ui_hover.mp3",
+    "duration": 0.04,
+    "rms_db": -19.7,
+    "peak_db": -7.5,
+    "bytes": 2134
+  },
+  "ui_back": {
+    "file": "ui_back.mp3",
+    "duration": 0.11,
+    "rms_db": -13.5,
+    "peak_db": -2.9,
+    "bytes": 3702
+  },
+  "char_switch": {
+    "file": "char_switch.mp3",
+    "duration": 0.18,
+    "rms_db": -12.2,
+    "peak_db": -1.7,
+    "bytes": 4747
+  },
+  "char_nannan": {
+    "file": "char_nannan.mp3",
+    "duration": 0.44,
+    "rms_db": -15.2,
+    "peak_db": -1.7,
+    "bytes": 9971
+  },
+  "char_lulu": {
+    "file": "char_lulu.mp3",
+    "duration": 0.44,
+    "rms_db": -16.5,
+    "peak_db": -1.7,
+    "bytes": 9971
+  },
+  "char_tete": {
+    "file": "char_tete.mp3",
+    "duration": 0.44,
+    "rms_db": -13.3,
+    "peak_db": -1.7,
+    "bytes": 9971
+  },
+  "run_start": {
+    "file": "run_start.mp3",
+    "duration": 0.56,
+    "rms_db": -12.1,
+    "peak_db": -1.1,
+    "bytes": 12583
+  },
+  "countdown_tick": {
+    "file": "countdown_tick.mp3",
+    "duration": 0.18,
+    "rms_db": -12.8,
+    "peak_db": -1.5,
+    "bytes": 4747
+  },
+  "countdown_go": {
+    "file": "countdown_go.mp3",
+    "duration": 0.52,
+    "rms_db": -12.3,
+    "peak_db": -0.9,
+    "bytes": 11538
+  },
+  "game_over": {
+    "file": "game_over.mp3",
+    "duration": 0.92,
+    "rms_db": -14.9,
+    "peak_db": -1.3,
+    "bytes": 19898
+  },
+  "high_score": {
+    "file": "high_score.mp3",
+    "duration": 1.05,
+    "rms_db": -14.7,
+    "peak_db": -0.9,
+    "bytes": 22510
+  }
+}

@@ -1,0 +1,11 @@
+id: dandan-run-web-ui-maintenance
+status: implemented-pending-visual-review
+scope: existing-dom-ui-only
+reference: ../../../docs/ui/UI_SPEC.md
+priority: latest-user-instructions-and-original-unity-approved-baseline
+keep: [existing-ui-brand, gameplay, models, textures, clips, cameras, scene-layout]
+ui_palette: {ink: "#121a22", paper: "#fff3d6", yellow: "#ffd34e", coral: "#ff5b6e"}
+interaction: {minimum-touch: 44px, primary-touch: 48px, respect-reduced-motion: true}
+layout: {desktop-action-max-width: 560px, modal-max-height: viewport-minus-safe-area}
+validation: [real-game-flow, seven-viewports, long-values, keyboard-focus, scroll-reachability]
+not-approved-by-this-pass: [three-dimensional-screenprint, model-fidelity, material-fidelity, motion-fidelity, physical-device-performance]

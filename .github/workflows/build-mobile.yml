@@ -1,0 +1,232 @@
+name: Build Mobile Packages (Android APK & iOS IPA)
+
+on:
+  workflow_dispatch:
+    inputs:
+      platforms:
+        description: '选择要构建的平台 (android / both / ios)'
+        required: true
+        default: 'android'
+        type: choice
+        options:
+          - android
+          - both
+          - ios
+      variant:
+        description: '资产版本 (optimized=人物与场景减面压贴图+FPS对比版 / original=原版资产)'
+        required: true
+        default: 'optimized'
+        type: choice
+        options:
+          - optimized
+          - original
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  android-apk:
+    name: Build Android APK
+    if: github.event_name != 'workflow_dispatch' || inputs.platforms == 'android' || inputs.platforms == 'both'
+    runs-on: ubuntu-latest
+    env:
+      CAPACITOR_TELEMETRY: 'false'
+      BUILD_VARIANT: ${{ inputs.variant || 'optimized' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Accept Android SDK licenses
+        run: |
+          SDK_MANAGER="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
+          if [ -x "$SDK_MANAGER" ]; then
+            yes | "$SDK_MANAGER" --licenses >/dev/null 2>&1 || true
+          fi
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Configure variant environment
+        shell: bash
+        run: |
+          if [ "$BUILD_VARIANT" = "optimized" ]; then
+            echo "VITE_SHOW_FPS=1" >> "$GITHUB_ENV"
+            echo "DANDAN_APP_ID=com.dandanrun.game.opt" >> "$GITHUB_ENV"
+            echo "DANDAN_APP_NAME=氮氮快跑(优化)" >> "$GITHUB_ENV"
+            echo "APK_SUFFIX=-Optimized" >> "$GITHUB_ENV"
+            echo "ARTIFACT_NAME=DandanRun-Android-Optimized-APK" >> "$GITHUB_ENV"
+          else
+            echo "VITE_SHOW_FPS=0" >> "$GITHUB_ENV"
+            echo "DANDAN_APP_ID=com.dandanrun.game" >> "$GITHUB_ENV"
+            echo "DANDAN_APP_NAME=氮氮快跑" >> "$GITHUB_ENV"
+            echo "APK_SUFFIX=" >> "$GITHUB_ENV"
+            echo "ARTIFACT_NAME=DandanRun-Android-APK" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build and stage mobile web bundle
+        run: npm run mobile:build
+
+      - name: Compress mobile meshes and textures (optimized variant)
+        if: env.BUILD_VARIANT == 'optimized'
+        run: |
+          node tools/optimize-mobile-assets.mjs
+          node tools/generate-mobile-icons.mjs --variant=optimized
+
+      - name: Sync Capacitor Android
+        run: npx cap sync android
+
+      - name: Prepare signing keystore
+        id: keystore
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          KS_FILE="$RUNNER_TEMP/dandan-release.keystore"
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
+            echo "$KEYSTORE_B64" | base64 --decode > "$KS_FILE"
+            echo "DANDAN_KEYSTORE_PATH=$KS_FILE" >> "$GITHUB_ENV"
+            echo "DANDAN_KEYSTORE_PASSWORD=$KEYSTORE_PASS" >> "$GITHUB_ENV"
+            echo "DANDAN_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
+            echo "DANDAN_KEY_PASSWORD=$KEY_PASS" >> "$GITHUB_ENV"
+            echo "Using repository signing keystore."
+          else
+            # Self-signed test keystore so the release APK installs directly on Android phones
+            keytool -genkeypair -v \
+              -keystore "$KS_FILE" \
+              -storetype PKCS12 \
+              -alias dandanrun \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass dandanrun2026 \
+              -keypass dandanrun2026 \
+              -dname "CN=DandanRun, OU=Dev, O=DandanRun, L=Shanghai, S=Shanghai, C=CN"
+            echo "DANDAN_KEYSTORE_PATH=$KS_FILE" >> "$GITHUB_ENV"
+            echo "DANDAN_KEYSTORE_PASSWORD=dandanrun2026" >> "$GITHUB_ENV"
+            echo "DANDAN_KEY_ALIAS=dandanrun" >> "$GITHUB_ENV"
+            echo "DANDAN_KEY_PASSWORD=dandanrun2026" >> "$GITHUB_ENV"
+            echo "Generated self-signed release keystore for direct APK install."
+          fi
+
+      - name: Build signed Android Release APK
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Stage APK artifact
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          mkdir -p release-out
+          APK_SRC="android/app/build/outputs/apk/release/app-release.apk"
+          if [ ! -f "$APK_SRC" ]; then
+            echo "Expected signed APK not found at $APK_SRC"
+            ls -la android/app/build/outputs/apk/release/ || true
+            exit 1
+          fi
+          cp "$APK_SRC" "release-out/DandanRun-v${VERSION}-Android${APK_SUFFIX}.apk"
+          ls -lh release-out/
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ARTIFACT_NAME }}
+          path: release-out/*.apk
+          retention-days: 30
+          if-no-files-found: error
+
+  ios-ipa:
+    name: Build iOS Unsigned IPA
+    if: github.event_name != 'workflow_dispatch' || inputs.platforms == 'ios' || inputs.platforms == 'both'
+    runs-on: macos-latest
+    env:
+      CAPACITOR_TELEMETRY: 'false'
+      BUILD_VARIANT: ${{ inputs.variant || 'optimized' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Configure variant environment
+        shell: bash
+        run: |
+          if [ "$BUILD_VARIANT" = "optimized" ]; then
+            echo "VITE_SHOW_FPS=1" >> "$GITHUB_ENV"
+            echo "IPA_SUFFIX=-Optimized" >> "$GITHUB_ENV"
+            echo "ARTIFACT_NAME=DandanRun-iOS-Optimized-IPA-unsigned" >> "$GITHUB_ENV"
+          else
+            echo "VITE_SHOW_FPS=0" >> "$GITHUB_ENV"
+            echo "IPA_SUFFIX=" >> "$GITHUB_ENV"
+            echo "ARTIFACT_NAME=DandanRun-iOS-IPA-unsigned" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build and stage mobile web bundle
+        run: npm run mobile:build
+
+      - name: Compress mobile meshes and textures (optimized variant)
+        if: env.BUILD_VARIANT == 'optimized'
+        run: |
+          node tools/optimize-mobile-assets.mjs
+          node tools/generate-mobile-icons.mjs --variant=optimized
+
+      - name: Sync Capacitor iOS
+        run: npx cap sync ios
+
+      - name: Build unsigned iOS app bundle
+        run: |
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath ios/build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            build
+
+      - name: Package unsigned IPA
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          APP_BUNDLE="ios/build/Build/Products/Release-iphoneos/App.app"
+          if [ ! -d "$APP_BUNDLE" ]; then
+            echo "Expected App.app not found at $APP_BUNDLE"
+            exit 1
+          fi
+          mkdir -p release-out ios/ipa-stage/Payload
+          cp -R "$APP_BUNDLE" ios/ipa-stage/Payload/App.app
+          (cd ios/ipa-stage && zip -r -y "../../release-out/DandanRun-v${VERSION}-iOS${IPA_SUFFIX}-unsigned.ipa" Payload)
+          ls -lh release-out/
+
+      - name: Upload iOS Unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ARTIFACT_NAME }}
+          path: release-out/*.ipa
+          retention-days: 30
+          if-no-files-found: error

@@ -1,0 +1,75 @@
+/* 分镜一登场字卡 · P3 Reload 式（2026-11-13 第五轮） */
+.p3-banners { position: fixed; inset: 0; z-index: 30; pointer-events: none; overflow: hidden; }
+.p3-banners[hidden] { display: none; }
+.p3-card {
+  --in: 0; --out: 0; --age: 0;
+  --navy: #071640; --navy-2: #0f2f8f; --cyan: #3fe8ff; --accent: #ff9d1f;
+  position: absolute;
+  width: min(62vw, 420px); height: clamp(74px, 11vh, 108px);
+  display: flex; align-items: center; gap: 2%;
+  opacity: 0;
+}
+.p3-card[data-on="true"] { opacity: 1; }
+.p3-card--luna { --accent: #b48bff; }
+/* 位置：只占画面边缘的条带，不压人物 */
+.p3-card--jifeng { right: 0; top: calc(env(safe-area-inset-top, 0px) + 3vh); padding: 0 6% 0 14%; justify-content: flex-end;
+  transform: translateX(calc((1 - var(--in)) * 110% + var(--out) * 110%)); }
+.p3-card--luna { left: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 4vh); padding: 0 14% 0 6%;
+  transform: translateX(calc((var(--in) - 1) * 110% - var(--out) * 110%)); }
+@media (min-aspect-ratio: 1/1) {
+  .p3-card { width: min(40vw, 520px); height: clamp(84px, 15vh, 120px); }
+  .p3-card--jifeng { top: 9vh; }
+  .p3-card--luna { bottom: 9vh; }
+}
+/* 斜切长条：深海军蓝渐变 + 细网格 + 扫光 */
+.p3-slab {
+  position: absolute; inset: 0; overflow: hidden;
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 5%) 0 1px, transparent 1px 14px),
+    linear-gradient(100deg, var(--navy) 0%, var(--navy-2) 70%, #1e5bd6 100%);
+  box-shadow: 0 10px 0 rgb(0 0 0 / 35%);
+}
+.p3-card--jifeng .p3-slab { clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%); }
+.p3-card--luna .p3-slab { clip-path: polygon(0 0, 100% 0, 86% 100%, 0 100%); background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 5%) 0 1px, transparent 1px 14px),
+    linear-gradient(260deg, var(--navy) 0%, var(--navy-2) 70%, #1e5bd6 100%); }
+.p3-sweep {
+  position: absolute; top: 0; bottom: 0; width: 30%;
+  background: linear-gradient(100deg, transparent, rgb(140 245 255 / 55%), transparent);
+  transform: translateX(calc(-120% + min(1, var(--age) / .55) * 520%)) skewX(-20deg);
+}
+/* 青色亮边 + 角色色细线 */
+.p3-edge { position: absolute; left: 0; right: 0; height: 4px; background: var(--cyan); box-shadow: 0 0 14px var(--cyan); }
+.p3-card--jifeng .p3-edge { bottom: -2px; clip-path: polygon(14% 0, 100% 0, 100% 100%, 13.6% 100%); }
+.p3-card--luna .p3-edge { top: -2px; clip-path: polygon(0 0, 86.2% 0, 86% 100%, 0 100%); }
+.p3-line { position: absolute; height: 2px; background: var(--accent); transform-origin: left; transform: scaleX(var(--in)); }
+.p3-line--a { left: 18%; right: 4%; top: 12%; opacity: .9; }
+.p3-line--b { left: 30%; right: 10%; bottom: 14%; background: #fff; opacity: .5; }
+.p3-line--c { left: 50%; right: 2%; top: 22%; background: var(--cyan); opacity: .6; transition-delay: .1s; }
+/* 大号描线编号 */
+.p3-no {
+  position: relative; font: italic 900 clamp(46px, 9vh, 78px)/1 var(--font-num, "Titan One"), sans-serif;
+  color: transparent; -webkit-text-stroke: 2px var(--cyan); letter-spacing: -.04em;
+  transform: translateY(calc((1 - var(--in)) * 30%)); opacity: .9;
+}
+.p3-card--luna .p3-no { order: 3; }
+.p3-text { position: relative; display: grid; gap: 2px; }
+.p3-name { display: flex; gap: .04em; font: 900 clamp(34px, 6.4vh, 58px)/1 "KN Bobohei", "PingFang SC", sans-serif; color: #fff; letter-spacing: .06em; }
+.p3-name em {
+  font-style: normal; display: inline-block;
+  text-shadow: 3px 3px 0 var(--navy), 0 0 18px rgb(63 232 255 / 45%);
+  transform: translateY(calc((1 - min(1, max(0, (var(--age) - .08 - var(--i) * .05) / .16))) * 60%)) skewX(-8deg);
+  opacity: min(1, max(0, (var(--age) - .08 - var(--i) * .05) / .1));
+}
+.p3-latin { font: italic 800 clamp(11px, 1.8vh, 15px)/1 var(--font-num, "Titan One"), sans-serif; letter-spacing: .5em; color: var(--cyan); }
+.p3-role { font: 700 clamp(9px, 1.3vh, 12px)/1 "Rubik", sans-serif; letter-spacing: .22em; color: rgb(255 255 255 / 75%); }
+.p3-banners.is-reduced .p3-sweep { display: none; }
+
+html.opening-prewarm .p3-banners { visibility: hidden; }
+
+/* 排版修正：编号与名字分开、身份不换行 */
+.p3-card { gap: 10px; }
+.p3-text { white-space: nowrap; min-width: max-content; }
+.p3-no { flex: none; font-size: clamp(38px, 7vh, 64px); margin: 0 4px; }
+.p3-name { font-size: clamp(28px, 5.2vh, 50px); }
+.p3-role { font-size: clamp(9px, 1.2vh, 11px); letter-spacing: .16em; }

@@ -1,0 +1,86 @@
+/* ==========================================================================
+   STREET KIT · 美式街头涂鸦 UI 共用语法（2026-11-11）
+   ----------------------------------------------------------------------------
+   参考：纽约地铁 / 布朗克斯涂鸦的三种基本形——tag（签名笔迹）、throw-up（泡泡字快喷）
+   和 sticker slap（贴纸）。本项目只取其“材料感”：
+     · 近黑墨 #101218 粗描边 + 硬偏移墨影（印刷/贴纸）
+     · 喷漆：边缘飞点、下垂漆滴、高光一点白
+     · 胶带、皇冠、箭头、星芒等签名记号
+   字体：签名笔迹 Sedgwick Ave Display（OFL 1.1，Pedro Vergani & Kevin Burke，NYC handstyle）；
+   泡泡字 Cherry Bomb One；数字 Titan One；中文 KN Bobohei（均 OFL 1.1）。
+   ========================================================================== */
+@font-face {
+  font-family: "Sedgwick Ave Display";
+  src: url("/assets/fonts/SedgwickAveDisplay-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --st-ink: #101218;
+  --st-paper: #fff4dc;
+  --st-paper-2: #f3e3c3;
+  --st-pink: #ff3d8b;
+  --st-lime: #c8ff3a;
+  --st-cyan: #2ee6ff;
+  --st-orange: #ff8a1f;
+  --st-purple: #9b5cff;
+  --st-yellow: #ffe14d;
+  --st-red: #ff3b30;
+  --st-chrome: #dfe7ee;
+  --st-tag: "Sedgwick Ave Display", "Cherry Bomb One", "KN Bobohei", "Arial Black", sans-serif;
+  --st-bubble: "Cherry Bomb One", "Bagel Fat One", "KN Bobohei", "Arial Black", sans-serif;
+  --st-num: "Titan One", "Bagel Fat One", "Arial Black", Impact, sans-serif;
+  --st-cn: "KN Bobohei", "ZCOOL KuaiLe", "PingFang SC", "Microsoft YaHei", sans-serif;
+  /* 硬偏移墨影：贴纸被拍在墙上的厚度 */
+  --st-drop: 3px 4px 0 var(--st-ink);
+  --st-drop-lg: 4px 6px 0 var(--st-ink);
+  /* 喷漆飞点：叠在任何贴纸背后，制造“喷出来”的边缘 */
+  --st-overspray:
+    radial-gradient(circle at 8% 22%, var(--st-spray, var(--st-pink)) 0 1.6px, transparent 2.2px),
+    radial-gradient(circle at 92% 14%, var(--st-spray, var(--st-pink)) 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 86% 88%, var(--st-spray, var(--st-pink)) 0 2px, transparent 2.6px),
+    radial-gradient(circle at 4% 78%, var(--st-spray, var(--st-pink)) 0 1.1px, transparent 1.7px),
+    radial-gradient(circle at 50% 104%, var(--st-spray, var(--st-pink)) 0 1.4px, transparent 2px);
+}
+
+/* 泡泡快喷字（throw-up）：粗墨外框 + 多层挤出 + 一笔高光。用在数字和短标题上。 */
+.st-throwup {
+  font-family: var(--st-num);
+  color: var(--st-fill, var(--st-lime));
+  -webkit-text-stroke: var(--st-stroke, 5px) var(--st-ink);
+  paint-order: stroke fill;
+  text-shadow:
+    1px 1px 0 var(--st-ink), 2px 2px 0 var(--st-ink), 3px 3px 0 var(--st-ink),
+    4px 4px 0 var(--st-ink), 5px 6px 0 var(--st-ink);
+}
+
+/* 签名笔迹（tag）：Sedgwick，带一点喷漆光晕。 */
+.st-tag {
+  font-family: var(--st-tag);
+  font-weight: 400;
+  letter-spacing: .02em;
+  text-transform: lowercase;
+}
+
+@keyframes st-slap {
+  0% { transform: translate(var(--st-x, 0), var(--st-y, 0)) scale(1.6) rotate(calc(var(--tilt, 0deg) - 14deg)); opacity: 0; }
+  45% { transform: translate(var(--st-x, 0), var(--st-y, 0)) scale(.92) rotate(calc(var(--tilt, 0deg) + 3deg)); opacity: 1; }
+  70% { transform: translate(var(--st-x, 0), var(--st-y, 0)) scale(1.05) rotate(calc(var(--tilt, 0deg) - 1deg)); }
+  100% { transform: translate(var(--st-x, 0), var(--st-y, 0)) scale(1) rotate(var(--tilt, 0deg)); opacity: 1; }
+}
+@keyframes st-peel {
+  0% { transform: translate(var(--st-x, 0), var(--st-y, 0)) rotate(var(--tilt, 0deg)); opacity: 1; }
+  100% { transform: translate(var(--st-x, 0), calc(var(--st-y, 0px) + 26px)) rotate(calc(var(--tilt, 0deg) + 16deg)) scale(.86); opacity: 0; }
+}
+@keyframes st-wiggle {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-4deg); }
+  75% { transform: rotate(4deg); }
+}
+@keyframes st-drip {
+  0% { transform: scaleY(.2); }
+  60% { transform: scaleY(1.06); }
+  100% { transform: scaleY(1); }
+}

@@ -1,0 +1,112 @@
+{
+ "schemaVersion": 1,
+ "id": "lulu",
+ "source": "LivePortrait (KlingTeam) expression editing via ComfyUI-AdvancedLivePortrait slider maths, local CPU",
+ "head": "Head",
+ "faceMesh": "NativeContinuousBody",
+ "faceVertices": 10410,
+ "frame": {
+  "center": [
+   -0.0009053727464997857,
+   0.0008112003911821554,
+   -0.000011677898405207253
+  ],
+  "right": [
+   0.0831373009366207,
+   -0.07986828088592361,
+   -0.9933323949722476
+  ],
+  "up": [
+   -0.9965157128682791,
+   0.000018751938489858923,
+   -0.08340523757528957
+  ],
+  "front": [
+   0.006680059849990903,
+   0.9968054260269112,
+   -0.07958843787704674
+  ],
+  "half": 0.0031583361023251604
+ },
+ "rect": [
+  0.1806640625,
+  0.1494140625,
+  0.638671875
+ ],
+ "atlas": {
+  "file": "lulu-shock.jpg",
+  "cols": 4,
+  "rows": 2,
+  "cell": 512,
+  "frames": 8
+ },
+ "mask": {
+  "file": "lulu-shock-mask.png",
+  "size": 256
+ },
+ "relief": {
+  "file": "lulu-shock-relief.bin",
+  "size": 128,
+  "encoding": "uint16le [target (q.z+1)/2, weight]"
+ },
+ "keys": {
+  "neutral": 0,
+  "startled": 3,
+  "terrified": 7
+ },
+ "params": [
+  {},
+  {
+   "blink": 2.6666666666666665,
+   "eyebrow": 4.666666666666666,
+   "aaa": 16.666666666666664,
+   "eee": 1,
+   "smile": -0.09999999999999999
+  },
+  {
+   "blink": 5.333333333333333,
+   "eyebrow": 9.333333333333332,
+   "aaa": 33.33333333333333,
+   "eee": 2,
+   "smile": -0.19999999999999998
+  },
+  {
+   "blink": 8,
+   "eyebrow": 14,
+   "aaa": 50,
+   "eee": 3,
+   "smile": -0.3
+  },
+  {
+   "blink": 8.5,
+   "eyebrow": 15,
+   "aaa": 62.5,
+   "eee": 2.25,
+   "smile": -0.3,
+   "woo": 1.25
+  },
+  {
+   "blink": 9,
+   "eyebrow": 16,
+   "aaa": 75,
+   "eee": 1.5,
+   "smile": -0.3,
+   "woo": 2.5
+  },
+  {
+   "blink": 9.5,
+   "eyebrow": 17,
+   "aaa": 87.5,
+   "eee": 0.75,
+   "smile": -0.3,
+   "woo": 3.75
+  },
+  {
+   "blink": 10,
+   "eyebrow": 18,
+   "aaa": 100,
+   "woo": 5,
+   "smile": -0.3
+  }
+ ]
+}

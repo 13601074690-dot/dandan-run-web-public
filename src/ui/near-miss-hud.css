@@ -1,0 +1,134 @@
+/* 任务 2 · 极限闪避纯英文字母涂鸦泡泡字（无字卡/无说明，Q弹短促） */
+#ui .nm-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+#ui .nm-sticker {
+  --nm-tilt: -15deg;
+  --nm-persp: 1;
+  position: absolute;
+  left: var(--nm-x, 50%);
+  top: var(--nm-y, 44%);
+  display: inline-block;
+  line-height: 0;
+  transform: translate(-50%, -50%) rotate(var(--nm-tilt)) scale(var(--nm-persp));
+  transform-origin: 50% 62%;
+  will-change: transform, opacity;
+  animation: nm-jelly-pop 0.62s linear forwards;
+}
+
+#ui .nm-layer.is-paused .nm-sticker,
+#ui .nm-layer.is-paused .nm-sticker * {
+  animation-play-state: paused !important;
+}
+
+#ui .nm-graffiti {
+  display: block;
+  height: clamp(49px, 7.4vw, 66px);
+  width: auto;
+  overflow: visible;
+  filter: drop-shadow(0 3px 0 rgb(17 16 24 / 24%));
+}
+
+#ui .nm-glyph {
+  font-family: "Cherry Bomb One", "Bagel Fat One", var(--font-bubble, "Arial Black"), sans-serif;
+  font-size: 56px;
+  font-weight: 400;
+  letter-spacing: 0.025em;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+/* 涂鸦闪星微弹（跟随泡泡字 Q 弹收尾） */
+#ui .nm-glint {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nm-glint-twinkle 0.62s ease-out forwards;
+}
+
+@keyframes nm-glint-twinkle {
+  0% { transform: scale(0.2) rotate(-25deg); opacity: 0; }
+  20% { transform: scale(1.32) rotate(12deg); opacity: 1; }
+  55% { transform: scale(0.95) rotate(0deg); opacity: 1; }
+  100% { transform: scale(0.3) rotate(22deg); opacity: 0; }
+}
+
+/* 强弹射出场 + 弹性顿挫定格 + 蓄力弹走曲线 */
+@keyframes nm-jelly-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -44%) rotate(calc(var(--nm-tilt) * 1.4)) scale(calc(var(--nm-persp) * 0.12), calc(var(--nm-persp) * 0.12));
+  }
+  12% {
+    opacity: 1;
+    transform: translate(-50%, -53%) rotate(calc(var(--nm-tilt) * 0.92)) scale(calc(var(--nm-persp) * 1.42), calc(var(--nm-persp) * 0.66));
+  }
+  25% {
+    opacity: 1;
+    transform: translate(-50%, -49%) rotate(calc(var(--nm-tilt) * 1.06)) scale(calc(var(--nm-persp) * 0.76), calc(var(--nm-persp) * 1.32));
+  }
+  38% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(var(--nm-tilt)) scale(calc(var(--nm-persp) * 1.16), calc(var(--nm-persp) * 0.86));
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(var(--nm-tilt)) scale(calc(var(--nm-persp) * 0.94), calc(var(--nm-persp) * 1.08));
+  }
+  62% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(var(--nm-tilt)) scale(calc(var(--nm-persp) * 1.02), calc(var(--nm-persp) * 0.98));
+  }
+  76% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(var(--nm-tilt)) scale(calc(var(--nm-persp) * 1.00), calc(var(--nm-persp) * 1.00));
+  }
+  86% {
+    opacity: 1;
+    transform: translate(-50%, -48%) rotate(calc(var(--nm-tilt) * 1.05)) scale(calc(var(--nm-persp) * 1.14), calc(var(--nm-persp) * 0.82));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -58%) rotate(calc(var(--nm-tilt) * 0.82)) scale(calc(var(--nm-persp) * 0.34), calc(var(--nm-persp) * 1.44));
+  }
+}
+
+@media (max-width: 480px) {
+  #ui .nm-graffiti {
+    height: 49px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #ui .nm-sticker {
+    animation: nm-fade-reduced 0.42s ease-out forwards;
+  }
+  #ui .nm-glint {
+    animation: none;
+  }
+}
+html.reduce-motion #ui .nm-sticker {
+  animation: nm-fade-reduced 0.42s ease-out forwards;
+}
+html.reduce-motion #ui .nm-glint {
+  animation: none;
+}
+
+@keyframes nm-fade-reduced {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.92);
+  }
+  20%, 72% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -55%) scale(0.96);
+  }
+}

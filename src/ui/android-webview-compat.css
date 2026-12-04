@@ -1,0 +1,330 @@
+/* ============================================================================
+   Android System WebView & Mobile Compatibility Layer
+   ----------------------------------------------------------------------------
+   1. Fixes HTML text `paint-order: stroke fill` on Chromium / Android WebView
+      < 123 (common on China-ROM MIUI / HyperOS devices like Redmi K40):
+      replaces thick `-webkit-text-stroke` (which paints OVER white text fill
+      and turns glyphs into solid black blobs when `paint-order` is ignored)
+      with crisp multi-ring `text-shadow` comic outlines + hard drop shadows.
+   2. Provides `@supports` fallbacks for `color-mix()` (Chrome < 111),
+      `100dvh` (Chrome < 108), and individual `translate`/`rotate` (Chrome < 104).
+   3. Lightens the mobile Title screen `backdrop-filter` blur radius so mobile
+      GPUs stay smooth and the title backdrop stays bright and crisp.
+   Desktop & Chromium 123+ remain 100% untouched.
+   ============================================================================ */
+
+/* ============================================================================
+   1. Legacy WebView (< Chrome 123) outer comic text outline via `text-shadow`
+   ============================================================================ */
+:root.legacy-text-stroke {
+  --lw-ink: #15121c;
+
+  /* Small text (10-15px): crisp 1.5px 8-way outline */
+  --lw-ring-s:
+    1.5px 0 0 var(--lw-ink), -1.5px 0 0 var(--lw-ink),
+    0 1.5px 0 var(--lw-ink), 0 -1.5px 0 var(--lw-ink),
+    1.1px 1.1px 0 var(--lw-ink), -1.1px 1.1px 0 var(--lw-ink),
+    1.1px -1.1px 0 var(--lw-ink), -1.1px -1.1px 0 var(--lw-ink);
+
+  /* Medium text (16-34px): solid 2.4px 12-way outline */
+  --lw-ring-m:
+    1.3px 0 0 var(--lw-ink), -1.3px 0 0 var(--lw-ink),
+    0 1.3px 0 var(--lw-ink), 0 -1.3px 0 var(--lw-ink),
+    2.4px 0 0 var(--lw-ink), -2.4px 0 0 var(--lw-ink),
+    0 2.4px 0 var(--lw-ink), 0 -2.4px 0 var(--lw-ink),
+    2.1px 1.2px 0 var(--lw-ink), -2.1px 1.2px 0 var(--lw-ink),
+    2.1px -1.2px 0 var(--lw-ink), -2.1px -1.2px 0 var(--lw-ink),
+    1.2px 2.1px 0 var(--lw-ink), -1.2px 2.1px 0 var(--lw-ink),
+    1.2px -2.1px 0 var(--lw-ink), -1.2px -2.1px 0 var(--lw-ink);
+
+  /* Fast 8-way outline for per-frame dynamic HUD score/distance numbers */
+  --lw-ring-hud:
+    2.8px 0 0 var(--lw-ink), -2.8px 0 0 var(--lw-ink),
+    0 2.8px 0 var(--lw-ink), 0 -2.8px 0 var(--lw-ink),
+    2px 2px 0 var(--lw-ink), -2px 2px 0 var(--lw-ink),
+    2px -2px 0 var(--lw-ink), -2px -2px 0 var(--lw-ink);
+
+  /* Large display / title wordmarks (40-90px): 2-ring proportional outline */
+  --lw-ring-l:
+    0.032em 0 0 var(--lw-ink), -0.032em 0 0 var(--lw-ink),
+    0 0.032em 0 var(--lw-ink), 0 -0.032em 0 var(--lw-ink),
+    0.023em 0.023em 0 var(--lw-ink), -0.023em 0.023em 0 var(--lw-ink),
+    0.023em -0.023em 0 var(--lw-ink), -0.023em -0.023em 0 var(--lw-ink),
+    0.062em 0 0 var(--lw-ink), -0.062em 0 0 var(--lw-ink),
+    0 0.062em 0 var(--lw-ink), 0 -0.062em 0 var(--lw-ink),
+    0.054em 0.031em 0 var(--lw-ink), -0.054em 0.031em 0 var(--lw-ink),
+    0.054em -0.031em 0 var(--lw-ink), -0.054em -0.031em 0 var(--lw-ink),
+    0.031em 0.054em 0 var(--lw-ink), -0.031em 0.054em 0 var(--lw-ink),
+    0.031em -0.054em 0 var(--lw-ink), -0.031em -0.054em 0 var(--lw-ink);
+}
+
+/* ---------- 1A. Boot screen & Title / Lobby wordmarks (Large Display) ---------- */
+:root.legacy-text-stroke .boot-screen.ink-boot .boot-mark {
+  -webkit-text-stroke: 0 !important;
+  text-shadow:
+    var(--lw-ring-l),
+    0.04em 0.07em 0 var(--lw-ink),
+    0.08em 0.13em 0 var(--lw-ink),
+    0.11em 0.18em 0 var(--lw-ink) !important;
+}
+
+:root.legacy-text-stroke .ink-title .start-title-cn > span {
+  -webkit-text-stroke: 0 !important;
+  text-shadow:
+    var(--lw-ring-l),
+    0.045em 0.07em 0 var(--u5b-yellow, #ffd92e),
+    0.085em 0.13em 0 var(--u5b-ink, #12101a),
+    0.125em 0.19em 0 var(--u5b-ink, #12101a) !important;
+}
+
+:root.legacy-text-stroke .menu-root #lobby-title-cn.ink-wordmark > span {
+  -webkit-text-stroke: 0 !important;
+  text-shadow:
+    var(--lw-ring-l),
+    0.045em 0.07em 0 var(--u5b-cta, #ffd92e),
+    0.085em 0.13em 0 var(--u5b-ink, #12101a),
+    0.125em 0.19em 0 var(--u5b-ink, #12101a) !important;
+}
+
+/* ---------- 1B. Title tap prompt, subchip, boot pct ---------- */
+:root.legacy-text-stroke .ink-title .start-tap__cn {
+  -webkit-text-stroke: 0 !important;
+  text-shadow:
+    var(--lw-ring-m),
+    0 3.5px 0 var(--lw-ink),
+    0 8px 16px rgba(0, 0, 0, 0.42) !important;
+}
+
+:root.legacy-text-stroke .ink-title .ink-subchip > span,
+:root.legacy-text-stroke .ink-title .ink-subchip > i,
+:root.legacy-text-stroke .menu-root #lobby-title-en > span,
+:root.legacy-text-stroke .menu-root #lobby-title-en > i,
+:root.legacy-text-stroke .ink-boot__chip > span,
+:root.legacy-text-stroke .ink-boot__chip > i {
+  -webkit-text-stroke: 0 !important;
+  text-shadow:
+    var(--lw-ring-s),
+    0 2.5px 0 var(--lw-ink) !important;
+}
+
+:root.legacy-text-stroke .boot-screen.ink-boot .boot-pct,
+:root.legacy-text-stroke .boot-pct,
+:root.legacy-text-stroke .pw-tip {
+  -webkit-text-stroke: 0 !important;
+  text-shadow:
+    var(--lw-ring-s),
+    0 2px 0 var(--lw-ink) !important;
+}
+
+/* ---------- 1C. Lobby, Select, Settings, Prop Sheet, Pause & Gameover ---------- */
+:root.legacy-text-stroke .menu-root .ink-btn--primary .ink-btn__label,
+:root.legacy-text-stroke .menu-root .ink-head-title b,
+:root.legacy-text-stroke .menu-root .ink-select-cn,
+:root.legacy-text-stroke .menu-root .ink-settings-head h2,
+:root.legacy-text-stroke .menu-root .ink-prop-sheet__head h2,
+:root.legacy-text-stroke #ui .pause-title,
+:root.legacy-text-stroke #ui .gameover-title,
+:root.legacy-text-stroke #ui .pause-overlay .pause-primary span,
+:root.legacy-text-stroke #ui .gameover .retry span,
+:root.legacy-text-stroke #ui[data-runner="tete"] .pause-overlay .pause-primary span,
+:root.legacy-text-stroke #ui[data-runner="tete"] .gameover .retry span {
+  -webkit-text-stroke: 0 !important;
+  text-shadow:
+    var(--lw-ring-m),
+    0 3.5px 0 var(--u5b-ink, #12101a) !important;
+}
+
+:root.legacy-text-stroke .menu-root .ink-select-latin,
+:root.legacy-text-stroke .menu-root .ink-select-latin span,
+:root.legacy-text-stroke .menu-root .ink-select-quip,
+:root.legacy-text-stroke .menu-root .ink-counter b,
+:root.legacy-text-stroke .menu-root .ink-avatar b,
+:root.legacy-text-stroke .menu-root .ink-prop__glyph,
+:root.legacy-text-stroke .menu-root .ink-prop-sheet__glyph {
+  -webkit-text-stroke: 0 !important;
+  text-shadow:
+    var(--lw-ring-s),
+    1.5px 2.5px 0 var(--u5b-ink, #12101a) !important;
+}
+
+:root.legacy-text-stroke .menu-root .ink-prop__name,
+:root.legacy-text-stroke .menu-root .ink-chip-btn b,
+:root.legacy-text-stroke .menu-root .ink-head-title i {
+  -webkit-text-stroke: 0 !important;
+  text-shadow:
+    var(--lw-ring-s),
+    0 2.2px 0 var(--lw-ink) !important;
+}
+
+:root.legacy-text-stroke #ui .gameover .gameover-score strong {
+  -webkit-text-stroke: 0 !important;
+  text-shadow:
+    var(--lw-ring-l),
+    0 0.065em 0 var(--u5b-cta, #ffd92e),
+    0 0.125em 0 var(--u5b-primary, #2762ff),
+    0 0.18em 0 var(--u5b-ink, #12101a) !important;
+}
+
+/* ---------- 1D. In-Run HUD (3D extruded scores, coins, combo, toasts, dock) ---------- */
+/* Preserve ::before (3D wall) and ::after (ink plate) while removing foreground over-stroke */
+:root.legacy-text-stroke #ui #hud[data-hud01] .hud-stack :is(.hud-score-value, .hud-distance-value),
+:root.legacy-text-stroke #ui #hud :is(.hud-score-value, .hud-distance-value) {
+  -webkit-text-stroke: 0 !important;
+  text-shadow: var(--lw-ring-hud) !important;
+}
+
+:root.legacy-text-stroke #ui #hud .hud-coin-value {
+  -webkit-text-stroke: 0 !important;
+  text-shadow:
+    var(--lw-ring-m),
+    2px 3px 0 var(--ra-deep, #1c3a8a),
+    3px 5px 0 var(--lw-ink) !important;
+}
+
+:root.legacy-text-stroke #ui #hud[data-hud01="a"] .hud-score-gain,
+:root.legacy-text-stroke #ui #hud[data-hud01="a"] .hud-score-gain.is-compact {
+  -webkit-text-stroke: 0 !important;
+  text-shadow:
+    var(--lw-ring-m),
+    1.5px 4px 0 #0c5927,
+    2.5px 6px 0 var(--lw-ink) !important;
+}
+
+:root.legacy-text-stroke #ui .pause-countdown strong {
+  -webkit-text-stroke: 0 !important;
+  text-shadow:
+    var(--lw-ring-l),
+    4px 5px 0 var(--st-pink, #ff3d8b),
+    7px 9px 0 var(--lw-ink) !important;
+}
+
+:root.legacy-text-stroke #ui .pause-countdown span,
+:root.legacy-text-stroke #ui .pause-countdown i,
+:root.legacy-text-stroke #ui .hj-sticker b,
+:root.legacy-text-stroke #ui .hj-combo b,
+:root.legacy-text-stroke #ui .rd-count,
+:root.legacy-text-stroke #ui .rg-feed[data-ui04] .rg-toast-plus,
+:root.legacy-text-stroke #ui .rg-feed[data-ui04] .rg-toast-title,
+:root.legacy-text-stroke #ui .st-throwup {
+  -webkit-text-stroke: 0 !important;
+  text-shadow:
+    var(--lw-ring-m),
+    2px 3px 0 var(--lw-ink) !important;
+}
+
+:root.legacy-text-stroke #ui .item-dock .item-dock-name,
+:root.legacy-text-stroke #ui .item-dock .rg-charge .rg-charge-pop,
+:root.legacy-text-stroke #ui .backpack-hud .bp-name,
+:root.legacy-text-stroke #ui #hud .hud-tag b,
+:root.legacy-text-stroke #ui #hud .hud-tag i,
+:root.legacy-text-stroke #ui #hud .rg-dock-tag,
+:root.legacy-text-stroke #ui #hud .rg-label,
+:root.legacy-text-stroke #ui #hud .rg-charge-label,
+:root.legacy-text-stroke #ui #hud .rg-lock,
+:root.legacy-text-stroke #ui .rd-tag,
+:root.legacy-text-stroke #ui .rd-buff b,
+:root.legacy-text-stroke #ui .rg-feed[data-ui04] .rg-toast-detail,
+:root.legacy-text-stroke #ui .rg-feed[data-ui04] .rg-toast--warn .rg-toast-tag,
+:root.legacy-text-stroke #ui #hud .rg-feed .rg-timer-title,
+:root.legacy-text-stroke #ui #hud .rg-feed .rg-timer-time {
+  -webkit-text-stroke: 0 !important;
+  text-shadow:
+    var(--lw-ring-s),
+    0 2px 0 var(--lw-ink) !important;
+}
+
+/* ============================================================================
+   2. `color-mix()` fallbacks for WebView < Chrome 111
+   ============================================================================ */
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+  :root .menu-root .ink-seg {
+    background: #e6dfd0 !important;
+  }
+  :root .menu-root .ink-btn--panel .ink-btn__sub i,
+  :root .menu-root #open-select.ink-btn .ink-btn__sub i,
+  :root .menu-root .ink-settings-head i {
+    color: var(--u5b-primary, #2762ff) !important;
+  }
+  :root .menu-root .ink-prop-sheet__head i {
+    color: var(--prop-accent, var(--u5b-primary, #2762ff)) !important;
+  }
+  #ui .rg-well-paint {
+    fill: var(--gadget, #2762ff);
+  }
+  #ui .rg-feed[data-ui04] .rg-toast-detail {
+    color: #fffdf5;
+  }
+  #ui .gameover .gameover-backdrop {
+    color: rgba(39, 98, 255, 0.14);
+  }
+  #ui .hj-sticker {
+    background:
+      repeating-linear-gradient(118deg, var(--hj-ink, #15121c) 0 3px, transparent 3px 7px) right top / 22px 9px no-repeat,
+      linear-gradient(150deg, var(--ra-light, #6b9cff) 0 14%, transparent 15% 80%, var(--ra-deep, #1c3a8a) 81%),
+      var(--ra, #2762ff);
+  }
+}
+
+/* ============================================================================
+   3. `100dvh` fallbacks for WebView < Chrome 108
+   ============================================================================ */
+@supports not (height: 100dvh) {
+  .ink-settings,
+  .ink-prop-sheet {
+    max-height: calc(100vh - 36px);
+  }
+}
+
+/* ============================================================================
+   4. Individual transform (`translate`/`rotate`) fallbacks for WebView < Chrome 104
+   ============================================================================ */
+@supports not (translate: 0) {
+  .tp-sun,
+  .tp-rays {
+    transform: translate(-50%, -50%);
+  }
+  .tp-runner--chaser {
+    transform: translate(-50%, -86%) rotate(-16deg);
+  }
+  .tp-runner--hero {
+    transform: translate(-50%, -86%) rotate(15deg);
+  }
+  #ui .ch-bar {
+    transform: translateX(-50%);
+  }
+  #ui .ch-runner,
+  #ui .ch-chaser {
+    transform: translate(-50%, -86%);
+  }
+  .rg-model {
+    transform: translate(-50%, -54%);
+  }
+}
+
+/* ============================================================================
+   5. Mobile Title Frost Optimization & Brightness Guard
+   Reduces fullscreen per-frame 56px Gaussian blur overhead on mobile GPUs and
+   prevents overly dark title veils on phone screens while keeping frosted look.
+   ============================================================================ */
+@media (pointer: coarse) {
+  :root {
+    --title-frost: blur(22px) saturate(1.28) brightness(0.96);
+  }
+  .ink-title .start-blur {
+    background:
+      radial-gradient(ellipse 60% 42% at 14% 10%, rgb(255 210 26 / 26%) 0%, transparent 70%),
+      radial-gradient(ellipse 54% 40% at 88% 84%, rgb(107 77 255 / 30%) 0%, transparent 72%),
+      radial-gradient(ellipse 44% 30% at 82% 18%, rgb(29 91 255 / 20%) 0%, transparent 72%),
+      linear-gradient(180deg, rgb(28 20 56 / 46%) 0%, rgb(24 16 48 / 34%) 46%, rgb(14 10 28 / 68%) 100%);
+  }
+}
+:root.mobile-native {
+  --title-frost: blur(22px) saturate(1.28) brightness(0.96);
+}
+:root.mobile-native .ink-title .start-blur {
+  background:
+    radial-gradient(ellipse 60% 42% at 14% 10%, rgb(255 210 26 / 26%) 0%, transparent 70%),
+    radial-gradient(ellipse 54% 40% at 88% 84%, rgb(107 77 255 / 30%) 0%, transparent 72%),
+    radial-gradient(ellipse 44% 30% at 82% 18%, rgb(29 91 255 / 20%) 0%, transparent 72%),
+    linear-gradient(180deg, rgb(28 20 56 / 46%) 0%, rgb(24 16 48 / 34%) 46%, rgb(14 10 28 / 68%) 100%);
+}

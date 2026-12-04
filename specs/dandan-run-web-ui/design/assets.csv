@@ -1,0 +1,6 @@
+role,path,status
+character,public/assets/characters/,existing-preserved
+architecture,public/assets/architecture/,existing-preserved
+ui-font,public/assets/fonts/,existing-preserved
+ui-components,src/ui/,existing-dom-components-maintained
+new-generated-art,none,not-requested
